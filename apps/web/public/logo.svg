@@ -1,0 +1,44 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 54 54"
+  width="54"
+  height="54"
+  role="img"
+  aria-label="簿主"
+>
+  <defs>
+    <!-- 140deg 薄荷渐变：与旧的 CSS linear-gradient(140deg,#6ce5c0,#35d3a2 55%,#1fbd8d) 对齐 -->
+    <linearGradient
+      id="logo-bg"
+      x1="2.6"
+      y1="-2.1"
+      x2="51.4"
+      y2="56.1"
+      gradientUnits="userSpaceOnUse"
+    >
+      <stop offset="0" stop-color="#6ce5c0" />
+      <stop offset="0.55" stop-color="#35d3a2" />
+      <stop offset="1" stop-color="#1fbd8d" />
+    </linearGradient>
+
+    <!-- 顶部内高光：替代旧的 inset 0 1px 0 rgba(255,255,255,.45) -->
+    <linearGradient id="logo-highlight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.45" />
+      <stop offset="0.3" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="54" height="54" rx="15" fill="url(#logo-bg)" />
+  <rect x="1" y="1" width="52" height="52" rx="14" fill="url(#logo-highlight)" />
+
+  <text
+    x="27"
+    y="27"
+    text-anchor="middle"
+    dominant-baseline="central"
+    font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, system-ui, sans-serif"
+    font-size="26"
+    font-weight="700"
+    fill="#ffffff"
+  >簿</text>
+</svg>

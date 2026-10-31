@@ -1,0 +1,91 @@
+// Constatra 数据库 schema
+// 约定：枚举一律 DB 存 String + 代码层 TS enum 校验（新增枚举零迁移）
+// 枚举值定义在 packages/shared（后续步骤补充）
+// 约定：金额用 Decimal(10,2)，禁止 float；amount 记实际到手/实付金额
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  // Prisma 7：连接 URL 移至 prisma.config.ts（Migrate）与 PrismaClient 构造参数（adapter）
+}
+
+/// 用户表
+model User {
+  id               String        @id @default(cuid())
+  phone            String        @unique
+  password         String // bcrypt 哈希
+  nickname         String
+  refreshTokenHash String? // refresh token 的哈希，登出时清除
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  contents     Content[]
+  transactions Transaction[]
+  samples      Sample[]
+}
+
+/// 笔记/直播表（收支流水的归因对象）
+model Content {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  platform    String // 抖音 / 小红书 / 视频号
+  contentType String // NOTE 笔记 | LIVE 直播
+  title       String
+  url         String? // 作品链接
+  publishTime DateTime
+  status      String // ONGOING 进行中 | FINISHED 已结束
+  remark      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  transactions Transaction[]
+
+  @@index([userId])
+}
+
+/// 收支流水表（核心）
+model Transaction {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id])
+  contentId        String? // 关联作品，可空（删除作品时置空）
+  content          Content?  @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  tradeTime        DateTime // 流水时间
+  type             String // INCOME 收入 | EXPENSE 支出
+  category         String // 收入：带货佣金/广告商单/其他收入；支出：投流费/样品采购/快递费/工具订阅/其他支出
+  amount           Decimal   @db.Decimal(10, 2) // 实际到手/实付金额
+  feePoint         Decimal?  @db.Decimal(10, 2) // 平台扣点+手续费（仅记录，不参与统计）
+  settlementPeriod String? // 结算周期
+  orderNo          String? // 订单号
+  remark           String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([userId, tradeTime])
+  @@index([userId, type])
+}
+
+/// 样品置换台账表（阶段2，表先预留）
+model Sample {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id])
+  brandName    String // 品牌方名称
+  contactName  String? // 对接人
+  sampleName   String // 样品名称
+  estimateCost Decimal?  @db.Decimal(10, 2) // 预估成本
+  receiveTime  DateTime? // 收到样品时间
+  sendTime     DateTime? // 寄出时间
+  requirement  String? // 履约要求
+  status       String // 待收货 / 待返稿 / 已完成 / 取消
+  remark       String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([userId, status])
+}
