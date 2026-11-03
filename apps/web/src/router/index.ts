@@ -55,6 +55,18 @@ const router = createRouter({
           meta: { title: '收支流水' },
         },
         {
+          path: 'orders',
+          name: 'orders',
+          component: () => import('@/views/OrdersView.vue'),
+          meta: { title: '商单管理' },
+        },
+        {
+          path: 'orders/:id',
+          name: 'order-detail',
+          component: () => import('@/views/OrderDetailView.vue'),
+          meta: { title: '商单详情' },
+        },
+        {
           path: 'samples',
           name: 'samples',
           component: () => import('@/views/SamplesView.vue'),

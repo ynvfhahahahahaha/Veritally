@@ -232,6 +232,7 @@ export type ContentWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Content"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   transactions?: Prisma.TransactionListRelationFilter
+  contentSamples?: Prisma.ContentSampleListRelationFilter
 }
 
 export type ContentOrderByWithRelationInput = {
@@ -248,6 +249,7 @@ export type ContentOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   transactions?: Prisma.TransactionOrderByRelationAggregateInput
+  contentSamples?: Prisma.ContentSampleOrderByRelationAggregateInput
 }
 
 export type ContentWhereUniqueInput = Prisma.AtLeast<{
@@ -267,6 +269,7 @@ export type ContentWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Content"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   transactions?: Prisma.TransactionListRelationFilter
+  contentSamples?: Prisma.ContentSampleListRelationFilter
 }, "id">
 
 export type ContentOrderByWithAggregationInput = {
@@ -316,6 +319,7 @@ export type ContentCreateInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutContentsInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutContentInput
+  contentSamples?: Prisma.ContentSampleCreateNestedManyWithoutContentInput
 }
 
 export type ContentUncheckedCreateInput = {
@@ -331,6 +335,7 @@ export type ContentUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutContentInput
+  contentSamples?: Prisma.ContentSampleUncheckedCreateNestedManyWithoutContentInput
 }
 
 export type ContentUpdateInput = {
@@ -346,6 +351,7 @@ export type ContentUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutContentsNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutContentNestedInput
+  contentSamples?: Prisma.ContentSampleUpdateManyWithoutContentNestedInput
 }
 
 export type ContentUncheckedUpdateInput = {
@@ -361,6 +367,7 @@ export type ContentUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutContentNestedInput
+  contentSamples?: Prisma.ContentSampleUncheckedUpdateManyWithoutContentNestedInput
 }
 
 export type ContentCreateManyInput = {
@@ -461,6 +468,11 @@ export type ContentNullableScalarRelationFilter = {
   isNot?: Prisma.ContentWhereInput | null
 }
 
+export type ContentScalarRelationFilter = {
+  is?: Prisma.ContentWhereInput
+  isNot?: Prisma.ContentWhereInput
+}
+
 export type ContentCreateNestedManyWithoutUserInput = {
   create?: Prisma.XOR<Prisma.ContentCreateWithoutUserInput, Prisma.ContentUncheckedCreateWithoutUserInput> | Prisma.ContentCreateWithoutUserInput[] | Prisma.ContentUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.ContentCreateOrConnectWithoutUserInput | Prisma.ContentCreateOrConnectWithoutUserInput[]
@@ -519,6 +531,20 @@ export type ContentUpdateOneWithoutTransactionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ContentUpdateToOneWithWhereWithoutTransactionsInput, Prisma.ContentUpdateWithoutTransactionsInput>, Prisma.ContentUncheckedUpdateWithoutTransactionsInput>
 }
 
+export type ContentCreateNestedOneWithoutContentSamplesInput = {
+  create?: Prisma.XOR<Prisma.ContentCreateWithoutContentSamplesInput, Prisma.ContentUncheckedCreateWithoutContentSamplesInput>
+  connectOrCreate?: Prisma.ContentCreateOrConnectWithoutContentSamplesInput
+  connect?: Prisma.ContentWhereUniqueInput
+}
+
+export type ContentUpdateOneRequiredWithoutContentSamplesNestedInput = {
+  create?: Prisma.XOR<Prisma.ContentCreateWithoutContentSamplesInput, Prisma.ContentUncheckedCreateWithoutContentSamplesInput>
+  connectOrCreate?: Prisma.ContentCreateOrConnectWithoutContentSamplesInput
+  upsert?: Prisma.ContentUpsertWithoutContentSamplesInput
+  connect?: Prisma.ContentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContentUpdateToOneWithWhereWithoutContentSamplesInput, Prisma.ContentUpdateWithoutContentSamplesInput>, Prisma.ContentUncheckedUpdateWithoutContentSamplesInput>
+}
+
 export type ContentCreateWithoutUserInput = {
   id?: string
   platform: string
@@ -531,6 +557,7 @@ export type ContentCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.TransactionCreateNestedManyWithoutContentInput
+  contentSamples?: Prisma.ContentSampleCreateNestedManyWithoutContentInput
 }
 
 export type ContentUncheckedCreateWithoutUserInput = {
@@ -545,6 +572,7 @@ export type ContentUncheckedCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutContentInput
+  contentSamples?: Prisma.ContentSampleUncheckedCreateNestedManyWithoutContentInput
 }
 
 export type ContentCreateOrConnectWithoutUserInput = {
@@ -602,6 +630,7 @@ export type ContentCreateWithoutTransactionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutContentsInput
+  contentSamples?: Prisma.ContentSampleCreateNestedManyWithoutContentInput
 }
 
 export type ContentUncheckedCreateWithoutTransactionsInput = {
@@ -616,6 +645,7 @@ export type ContentUncheckedCreateWithoutTransactionsInput = {
   remark?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  contentSamples?: Prisma.ContentSampleUncheckedCreateNestedManyWithoutContentInput
 }
 
 export type ContentCreateOrConnectWithoutTransactionsInput = {
@@ -646,6 +676,7 @@ export type ContentUpdateWithoutTransactionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutContentsNestedInput
+  contentSamples?: Prisma.ContentSampleUpdateManyWithoutContentNestedInput
 }
 
 export type ContentUncheckedUpdateWithoutTransactionsInput = {
@@ -660,6 +691,83 @@ export type ContentUncheckedUpdateWithoutTransactionsInput = {
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contentSamples?: Prisma.ContentSampleUncheckedUpdateManyWithoutContentNestedInput
+}
+
+export type ContentCreateWithoutContentSamplesInput = {
+  id?: string
+  platform: string
+  contentType: string
+  title: string
+  url?: string | null
+  publishTime: Date | string
+  status: string
+  remark?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutContentsInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutContentInput
+}
+
+export type ContentUncheckedCreateWithoutContentSamplesInput = {
+  id?: string
+  userId: string
+  platform: string
+  contentType: string
+  title: string
+  url?: string | null
+  publishTime: Date | string
+  status: string
+  remark?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutContentInput
+}
+
+export type ContentCreateOrConnectWithoutContentSamplesInput = {
+  where: Prisma.ContentWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContentCreateWithoutContentSamplesInput, Prisma.ContentUncheckedCreateWithoutContentSamplesInput>
+}
+
+export type ContentUpsertWithoutContentSamplesInput = {
+  update: Prisma.XOR<Prisma.ContentUpdateWithoutContentSamplesInput, Prisma.ContentUncheckedUpdateWithoutContentSamplesInput>
+  create: Prisma.XOR<Prisma.ContentCreateWithoutContentSamplesInput, Prisma.ContentUncheckedCreateWithoutContentSamplesInput>
+  where?: Prisma.ContentWhereInput
+}
+
+export type ContentUpdateToOneWithWhereWithoutContentSamplesInput = {
+  where?: Prisma.ContentWhereInput
+  data: Prisma.XOR<Prisma.ContentUpdateWithoutContentSamplesInput, Prisma.ContentUncheckedUpdateWithoutContentSamplesInput>
+}
+
+export type ContentUpdateWithoutContentSamplesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  platform?: Prisma.StringFieldUpdateOperationsInput | string
+  contentType?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutContentsNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutContentNestedInput
+}
+
+export type ContentUncheckedUpdateWithoutContentSamplesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  platform?: Prisma.StringFieldUpdateOperationsInput | string
+  contentType?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutContentNestedInput
 }
 
 export type ContentCreateManyUserInput = {
@@ -687,6 +795,7 @@ export type ContentUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUpdateManyWithoutContentNestedInput
+  contentSamples?: Prisma.ContentSampleUpdateManyWithoutContentNestedInput
 }
 
 export type ContentUncheckedUpdateWithoutUserInput = {
@@ -701,6 +810,7 @@ export type ContentUncheckedUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutContentNestedInput
+  contentSamples?: Prisma.ContentSampleUncheckedUpdateManyWithoutContentNestedInput
 }
 
 export type ContentUncheckedUpdateManyWithoutUserInput = {
@@ -723,10 +833,12 @@ export type ContentUncheckedUpdateManyWithoutUserInput = {
 
 export type ContentCountOutputType = {
   transactions: number
+  contentSamples: number
 }
 
 export type ContentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   transactions?: boolean | ContentCountOutputTypeCountTransactionsArgs
+  contentSamples?: boolean | ContentCountOutputTypeCountContentSamplesArgs
 }
 
 /**
@@ -746,6 +858,13 @@ export type ContentCountOutputTypeCountTransactionsArgs<ExtArgs extends runtime.
   where?: Prisma.TransactionWhereInput
 }
 
+/**
+ * ContentCountOutputType without action
+ */
+export type ContentCountOutputTypeCountContentSamplesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContentSampleWhereInput
+}
+
 
 export type ContentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -761,6 +880,7 @@ export type ContentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.Content$transactionsArgs<ExtArgs>
+  contentSamples?: boolean | Prisma.Content$contentSamplesArgs<ExtArgs>
   _count?: boolean | Prisma.ContentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["content"]>
 
@@ -812,6 +932,7 @@ export type ContentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type ContentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.Content$transactionsArgs<ExtArgs>
+  contentSamples?: boolean | Prisma.Content$contentSamplesArgs<ExtArgs>
   _count?: boolean | Prisma.ContentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ContentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -826,6 +947,7 @@ export type $ContentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     transactions: Prisma.$TransactionPayload<ExtArgs>[]
+    contentSamples: Prisma.$ContentSamplePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1235,6 +1357,7 @@ export interface Prisma__ContentClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   transactions<T extends Prisma.Content$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Content$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  contentSamples<T extends Prisma.Content$contentSamplesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Content$contentSamplesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContentSamplePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1697,6 +1820,30 @@ export type Content$transactionsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.TransactionScalarFieldEnum | Prisma.TransactionScalarFieldEnum[]
+}
+
+/**
+ * Content.contentSamples
+ */
+export type Content$contentSamplesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContentSample
+   */
+  select?: Prisma.ContentSampleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ContentSample
+   */
+  omit?: Prisma.ContentSampleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContentSampleInclude<ExtArgs> | null
+  where?: Prisma.ContentSampleWhereInput
+  orderBy?: Prisma.ContentSampleOrderByWithRelationInput | Prisma.ContentSampleOrderByWithRelationInput[]
+  cursor?: Prisma.ContentSampleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContentSampleScalarFieldEnum | Prisma.ContentSampleScalarFieldEnum[]
 }
 
 /**

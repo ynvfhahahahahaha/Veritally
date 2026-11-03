@@ -54,7 +54,9 @@ export const ModelName = {
   User: 'User',
   Content: 'Content',
   Transaction: 'Transaction',
-  Sample: 'Sample'
+  Sample: 'Sample',
+  Order: 'Order',
+  ContentSample: 'ContentSample'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -107,6 +109,7 @@ export const TransactionScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   contentId: 'contentId',
+  orderId: 'orderId',
   tradeTime: 'tradeTime',
   type: 'type',
   category: 'category',
@@ -125,8 +128,7 @@ export type TransactionScalarFieldEnum = (typeof TransactionScalarFieldEnum)[key
 export const SampleScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
-  brandName: 'brandName',
-  contactName: 'contactName',
+  orderId: 'orderId',
   sampleName: 'sampleName',
   estimateCost: 'estimateCost',
   receiveTime: 'receiveTime',
@@ -139,6 +141,47 @@ export const SampleScalarFieldEnum = {
 } as const
 
 export type SampleScalarFieldEnum = (typeof SampleScalarFieldEnum)[keyof typeof SampleScalarFieldEnum]
+
+
+export const OrderScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  brandName: 'brandName',
+  orderNo: 'orderNo',
+  bloggerName: 'bloggerName',
+  contactName: 'contactName',
+  contactWechat: 'contactWechat',
+  platform: 'platform',
+  brief: 'brief',
+  amount: 'amount',
+  orderType: 'orderType',
+  status: 'status',
+  settlementStatus: 'settlementStatus',
+  contentForm: 'contentForm',
+  priceType: 'priceType',
+  tags: 'tags',
+  deliveryDeadline: 'deliveryDeadline',
+  isExclusive: 'isExclusive',
+  exclusiveStart: 'exclusiveStart',
+  exclusiveEnd: 'exclusiveEnd',
+  attachments: 'attachments',
+  remark: 'remark',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
+
+
+export const ContentSampleScalarFieldEnum = {
+  contentId: 'contentId',
+  sampleId: 'sampleId',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ContentSampleScalarFieldEnum = (typeof ContentSampleScalarFieldEnum)[keyof typeof ContentSampleScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -34,6 +34,16 @@ export type Content = Prisma.ContentModel
 export type Transaction = Prisma.TransactionModel
 /**
  * Model Sample
- * 样品置换台账表（阶段2，表先预留）
+ * 样品置换台账表（归属商单，删除商单时级联删除）
  */
 export type Sample = Prisma.SampleModel
+/**
+ * Model Order
+ * 商单表（品牌合作单，数据模型与 Sample/ContentSample 一次到位）
+ */
+export type Order = Prisma.OrderModel
+/**
+ * Model ContentSample
+ * 样品-作品绑定表（M:N：一条视频可带多个商单的样品，一个样品可出现在多条视频）
+ */
+export type ContentSample = Prisma.ContentSampleModel

@@ -52,6 +52,7 @@ async function handleCommand(command: string | number | object): Promise<void> {
         <el-menu-item index="/dashboard">工作台</el-menu-item>
         <el-menu-item index="/contents">笔记管理</el-menu-item>
         <el-menu-item index="/transactions">收支流水</el-menu-item>
+        <el-menu-item index="/orders">商单管理</el-menu-item>
         <el-menu-item index="/samples">样品管理</el-menu-item>
       </el-menu>
       <div class="aside-footer">博主台账 · MVP</div>
@@ -107,7 +108,7 @@ async function handleCommand(command: string | number | object): Promise<void> {
 }
 
 .brand-name {
-  font-size: 17px;
+  font-size: calc(17px * var(--app-ui-scale));
   font-weight: 700;
   letter-spacing: 1px;
   color: var(--app-text);
@@ -120,7 +121,7 @@ async function handleCommand(command: string | number | object): Promise<void> {
 
 .aside-footer {
   padding: 16px 20px;
-  font-size: 12px;
+  font-size: calc(12px * var(--app-ui-scale));
   color: var(--app-text-secondary);
 }
 
@@ -134,7 +135,7 @@ async function handleCommand(command: string | number | object): Promise<void> {
 }
 
 .page-title {
-  font-size: 16px;
+  font-size: calc(16px * var(--app-ui-scale));
   font-weight: 500;
 }
 
@@ -143,7 +144,7 @@ async function handleCommand(command: string | number | object): Promise<void> {
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: calc(14px * var(--app-ui-scale));
   color: var(--app-text-secondary);
   outline: none;
 }

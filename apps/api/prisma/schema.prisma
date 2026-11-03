@@ -26,6 +26,8 @@ model User {
   contents     Content[]
   transactions Transaction[]
   samples      Sample[]
+  orders       Order[]
+  contentSamples ContentSample[]
 }
 
 /// 笔记/直播表（收支流水的归因对象）
@@ -44,6 +46,7 @@ model Content {
   updatedAt   DateTime @updatedAt
 
   transactions Transaction[]
+  contentSamples ContentSample[]
 
   @@index([userId])
 }
@@ -55,6 +58,8 @@ model Transaction {
   user             User      @relation(fields: [userId], references: [id])
   contentId        String? // 关联作品，可空（删除作品时置空）
   content          Content?  @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  orderId          String? // 关联商单，可空（删除商单时置空，流水保留）
+  order            Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
   tradeTime        DateTime // 流水时间
   type             String // INCOME 收入 | EXPENSE 支出
   category         String // 收入：带货佣金/广告商单/其他收入；支出：投流费/样品采购/快递费/工具订阅/其他支出
@@ -70,22 +75,75 @@ model Transaction {
   @@index([userId, type])
 }
 
-/// 样品置换台账表（阶段2，表先预留）
+/// 样品置换台账表（归属商单，删除商单时级联删除）
 model Sample {
   id           String    @id @default(cuid())
   userId       String
   user         User      @relation(fields: [userId], references: [id])
-  brandName    String // 品牌方名称
-  contactName  String? // 对接人
+  orderId      String // 所属商单（「无实物」虚拟样品也挂在商单下）
+  order        Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
   sampleName   String // 样品名称
-  estimateCost Decimal?  @db.Decimal(10, 2) // 预估成本
+  estimateCost Decimal?  @db.Decimal(10, 2) // 样品价值（市场价，置换台账口径；仅记录不进流水）
   receiveTime  DateTime? // 收到样品时间
   sendTime     DateTime? // 寄出时间
   requirement  String? // 履约要求
-  status       String // 待收货 / 待返稿 / 已完成 / 取消
+  status       String // PENDING 待收货 | RECEIVED 已收货 | PRODUCED 已出片 | RETURNED 已退回 | KEPT 自留
   remark       String?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
+  contents ContentSample[]
+
   @@index([userId, status])
+  @@index([userId, orderId])
+}
+
+/// 商单表（品牌合作单，数据模型与 Sample/ContentSample 一次到位）
+model Order {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id])
+  brandName        String // 品牌方名称
+  orderNo          String? // 商单单号（自填，如品牌方 PO 单号；筛选模糊搜索）
+  bloggerName      String? // 接单博主/执行博主（区分对接人 contactName）
+  contactName      String? // 对接人
+  contactWechat    String? // 对接人微信
+  platform         String[] // 发布平台（多选）：DOUYIN | XIAOHONGSHU | VIDEOHAO | OTHER
+  brief            String? // 品牌拍摄需求文案
+  amount           Decimal?  @db.Decimal(10, 2) // 约定报价（预报价，非实际流水；置换单恒 null）
+  orderType        String // PAID 付费 | EXCHANGE 置换 | COMMISSION 寄拍佣金
+  status           String // NEGOTIATING 洽谈 | ACCEPTED 接单 | REVIEWING 审稿 | PUBLISHED 发布 | VERIFIED 验收 | PAID_OFF 回款 | CANCELED 取消
+  settlementStatus String   @default("UNSETTLED") // 结算状态（独立于流程状态）：UNSETTLED 未结算 | PARTIAL 部分结算 | SETTLED 已结清
+  contentForm      String? // 内容形式：IMAGE_TEXT 图文 | SHORT_VIDEO 短视频 | LIVE 直播 | COLLECTION 合集
+  priceType        String? // 报价类型：FIXED 一口价 | SHARE 分成 | BASE_PLUS_SHARE 保底+分成（置换单不填）
+  tags             String[] @default([]) // 自定义标签（弹窗内可自建）
+  deliveryDeadline DateTime? // 交付截止（出片截止，日历视图依据）
+  isExclusive      Boolean   @default(false) // 是否排他
+  exclusiveStart   DateTime? // 排他起始（开启排他时必填）
+  exclusiveEnd     DateTime? // 排他结束
+  attachments      String[]  @default([]) // 附件 url 数组（上传功能阶段3 做）
+  remark           String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  samples      Sample[]
+  transactions Transaction[]
+
+  @@index([userId])
+  @@index([userId, status])
+}
+
+/// 样品-作品绑定表（M:N：一条视频可带多个商单的样品，一个样品可出现在多条视频）
+model ContentSample {
+  contentId String
+  content   Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  sampleId  String
+  sample    Sample  @relation(fields: [sampleId], references: [id], onDelete: Cascade)
+  userId    String // 租户冗余列，便于按用户直查
+  user      User    @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([contentId, sampleId])
+  @@index([sampleId])
 }

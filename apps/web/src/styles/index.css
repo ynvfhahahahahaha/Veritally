@@ -48,6 +48,30 @@ body {
   --el-color-primary-light-9: #e8f8f3;
   --el-color-primary-dark-2: #129375;
   --el-border-radius-base: 10px;
+
+  /*
+   * 界面缩放系数：随屏幕宽度自适应（屏越大元素越饱满）。
+   * 1366px≈1.02 → 1920px≈1.09 → 2560px≈1.17，上限 1.22；整体观感调整只改这一行。
+   */
+  --app-ui-scale: clamp(1.02, 0.000125 * 100vw + 0.85, 1.22);
+
+  /* 字号六档 × 缩放：按钮/输入框/表格/菜单/表单文字全站生效 */
+  --el-font-size-extra-large: calc(20px * var(--app-ui-scale));
+  --el-font-size-large: calc(18px * var(--app-ui-scale));
+  --el-font-size-medium: calc(16px * var(--app-ui-scale));
+  --el-font-size-base: calc(14px * var(--app-ui-scale));
+  --el-font-size-small: calc(13px * var(--app-ui-scale));
+  --el-font-size-extra-small: calc(12px * var(--app-ui-scale));
+
+  /* 控件高度三档 × 缩放：按钮/输入框/下拉框高度跟随变大 */
+  --el-component-size: calc(32px * var(--app-ui-scale));
+  --el-component-size-large: calc(40px * var(--app-ui-scale));
+  --el-component-size-small: calc(24px * var(--app-ui-scale));
+
+  /* 组件私有字号（不走 --el-font-size-* 的单独覆盖） */
+  --el-tag-font-size: calc(12px * var(--app-ui-scale));
+  --el-menu-item-font-size: calc(14px * var(--app-ui-scale));
+  --el-menu-sub-item-font-size: calc(14px * var(--app-ui-scale));
 }
 
 /* ---------- 公共组件样式 ---------- */
@@ -78,6 +102,61 @@ body {
 .page-card .el-card__header {
   border-bottom: 1px solid var(--app-border);
   font-weight: 600;
+}
+
+/* ---------- el-dialog 全局高度自适应（所有弹窗生效，新弹窗无需单独处理） ---------- */
+/* 规则：弹窗总高不超视口，内容超高时 header/footer 固定、body 内部滚动。
+   实现要点：
+   ① max-height 上限 = 100vh - 顶部 margin(15vh) - 底部 margin(50px)，与 el-dialog 默认 margin 对齐；
+   ② .el-dialog 改 flex 纵向布局后，body 必须加 min-height: 0 —— flex 子项默认 min-height: auto，
+      内容超高时会撑开父级而不是收缩，滚动就失效了；
+   ③ header/footer 加 flex-shrink: 0，防止被压缩；
+   ④ body 设 flex: 1 1 auto，超高时占据剩余空间并 overflow-y: auto 滚动。 */
+.el-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - var(--el-dialog-margin-top, 15vh) - 50px);
+  /* 小屏兜底：width 写死的 px 弹窗在窄屏上也不溢出视口（两侧各留 24px） */
+  max-width: calc(100vw - 48px);
+  overflow: hidden;
+}
+
+.el-dialog__header,
+.el-dialog__footer {
+  flex-shrink: 0;
+  /* 弹窗左右内距统一加宽（默认 20px 偏窄），三区同值保证标题/表单/按钮纵向对齐，观感协调 */
+  padding-left: 28px;
+  padding-right: 28px;
+}
+
+.el-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* 同上：左右内距与 header/footer 对齐 */
+  padding-left: 28px;
+  padding-right: 28px;
+  /* Firefox 用标准属性（无 hover 态）；Chromium 因存在 ::-webkit-scrollbar 伪元素会忽略这两行 */
+  scrollbar-width: thin;
+  scrollbar-color: var(--el-color-primary-light-7) transparent;
+}
+
+/* 弹窗滚动条：细窄薄荷绿。轨道透明，滑块浅薄荷，hover 加深 */
+.el-dialog__body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.el-dialog__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.el-dialog__body::-webkit-scrollbar-thumb {
+  background: var(--el-color-primary-light-7);
+  border-radius: 999px;
+}
+
+.el-dialog__body::-webkit-scrollbar-thumb:hover {
+  background: var(--el-color-primary-light-5);
 }
 
 /* ---------- 认证页（登录 / 注册共用） ---------- */

@@ -29,7 +29,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 5. 输出规范：
    - 修改代码优先给出最小改动，不要大范围重构无关代码
    - 不要输出冗余解释，只写：根因 + 修改点 + 修改后代码
-   - 不需要额外美化注释，业务注释够用即可
+   - 代码注释要写得详细：关键逻辑、字段/状态含义、状态机规则、踩坑点都要有注释说明（2026-11-03 用户要求，覆盖此前「业务注释够用即可」）
 ## 项目概述
 
 - **产品**：Constratra（簿主）——面向抖音/小红书/视频号中小带货博主的台账 SaaS。核心闭环：记收支流水 → 绑定笔记/直播 → 收支归因 → 利润复盘；差异化功能：样品置换台账。目标商业化赚钱
@@ -157,3 +157,46 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 【2026-10-29】修复：注册后回到登录页，浏览器自动填充把验证码填进了手机号栏。根因：全部输入框都没写 `autocomplete`，浏览器（Chrome/Edge）靠启发式猜字段角色——验证码框只是 6 位数字文本框，猜不出类型就被当普通字段随表单保存；登录页第一个文本框（手机号）被当成 username/账号位，回填时用了最近保存的候选值（验证码）。修复：7 个输入框全部显式声明 `autocomplete`——登录手机号 `tel` / 登录密码 `current-password`；注册昵称 `nickname` / 注册手机号 `tel` / **验证码 `one-time-code`（关键：声明后浏览器既不保存也不回填）** / 密码与确认密码 `new-password`。结论：认证表单的每个字段都要带 autocomplete，别依赖浏览器猜测。待办：浏览器复测注册→登录回填是否只剩手机号+密码。
 
 【2026-10-29】样品管理模块启动（用户指示提前开始此模块，不按阶段顺序）：新增空白页 `apps/web/src/views/SamplesView.vue`（沿用 el-card + el-empty 占位模式）、路由 `/samples`（name: samples，title: 样品管理，MainLayout 子路由）、侧边栏菜单项「样品管理」。用户明确"先空白页，之后听指挥"，后端接口与字段设计未定。待办：等用户下发样品管理具体需求。
+
+【2026-11-03】规则变更（用户要求）：代码注释要写得详细——关键逻辑、字段/状态含义、状态机规则、踩坑点都要有注释说明，已写入「输出规范」章节，推翻此前「业务注释够用即可」的约定。以后写代码注释按此执行。待办：无。
+
+【2026-11-03】商单管理模块代码完成（方案见本轮对话确认的完整规格，核心决策存档）：**数据模型一次到位**——schema 新增 Order 表（brandName/contactName+Wechat/platform String[] 多选/brief/amount 约定报价/orderType PAID|EXCHANGE|COMMISSION/status 7 态/deliveryDeadline/isExclusive+exclusiveStart/End/attachments String[] 字段先建功能后置）+ ContentSample 中间表（contentId+sampleId 复合主键防重复绑定、双向 Cascade、userId 租户冗余列）+ Sample 改造（+orderId 必填 Cascade、删 brandName/contactName 挪商单、status 改 5 态 PENDING|RECEIVED|PRODUCED|RETURNED|KEPT）+ Transaction +orderId（SetNull，流水模块期用）。**shared 枚举首次落地**：packages/shared/src/enums/（order/sample）+ barrel + package.json 加 type:module（tsconfig 本就 NodeNext，产物自动转 ESM），api/web 经 exports 直连 dist，改完必须 build shared。**orders 后端模块**：CRUD + PATCH /orders/:id/status 状态机（单步前进+取消分支；置换单验收即终态无回款；VERIFIED→PAID_OFF 仅付费/佣金单）+ EXCHANGE 传金额 400 + 排他起止校验。**前端**：OrdersView（列表/el-calendar 日历双视图、交付截止已逾期红/3 天橙标红（未发布且未取消）、排他冲突预警前端算时间重叠弹清单、新建保存后跳详情）、OrderDetailView（状态流转按钮按状态/类型渲染、回款/取消确认框、el-descriptions 基础信息、三个 Tab 占位：样品/作品/流水随对应模块分期接入）、OrderFormDialog（首个 el-dialog 样板，EXCHANGE 隐藏金额框、排他开关条件显示日期）、路由 /orders + /orders/:id、菜单「商单管理」、request.ts 加 patch<T>。**修复既有问题**：request.ts:59 响应拦截器解包 data 与 axios 拦截器类型契约不符（旧代码，此前从未跑过 typecheck）→ `as unknown as AxiosResponse` 断言绕过（设计使然，下游泛型才是真实类型）。typecheck（web vue-tsc + api tsc）与 lint 双端全绿。**待办（重要）**：①迁移未执行——Docker Desktop 当时没在运行，需启动后跑 `pnpm --filter @constratra/api db:migrate -- --name add_order_content_sample` 并手改迁移 SQL（回填 legacy 商单 + SET NOT NULL + DROP 旧列 + Transaction 加列，无数据库则回填为空操作）；②浏览器验收（Swagger /api/docs 或 5173）；③二期：samples 模块 + 详情页样品 Tab + SamplesView 全局查看；④三期：视频侧绑定弹窗、附件上传。
+
+【2026-11-03】迁移已执行成功：`20261103041052_add_order_content_sample` 应用完毕，`Your database is now in sync with your schema`（无 drift）。手改 SQL 五步：先建 Order/ContentSample → Sample 加可空 orderId → 为存量样品回填「遗产商单」（id=legacy-<sampleId>，EXCHANGE/OTHER/VERIFIED）→ SET NOT NULL → 旧状态中文值映射新枚举 → DROP brandName/contactName → Transaction 加 orderId。**三个踩坑**：①`pnpm db:migrate -- --name x` 会把 `--` 原样传给 prisma，prisma 不认 → 参数全部失效、交互式等迁移名，表现为"卡住无输出"（这就是第一次卡 5 分钟的真凶）；正确姿势是 `pnpm --filter @constratra/api exec prisma migrate dev --name x --create-only` 直传。②Windows 下 TaskStop 杀掉 shell 后 prisma 子进程成孤儿，仍持有 postgres advisory lock → 后续 migrate 报 P1002 超时；诊断 `docker exec constratra-postgres psql -U constratra -d constratra -c "SELECT pid,state,query FROM pg_stat_activity"` + `SELECT pg_terminate_backend(<pid>)` 解决。③Prisma 7 对 required 标量列表（platform String[]）生成的 DDL **不带 NOT NULL**，不手补会导致 shadow DB 与 schema 漂移（下次 migrate 报 drift），已在迁移 SQL 里补上。待办：浏览器验收商单模块全流程。
+
+【2026-11-03】列表页加快捷状态流转（用户要求）：OrdersView 操作列新增流转按钮，按状态显示「接单/审稿/发布/验收/回款」（终态不显示；回款走确认框，其余直接执行）。状态机抽到 `apps/web/src/utils/order-status.ts`（getNextStatus/getNextLabel），列表页与详情页共用，状态机只此一处定义。typecheck + lint 全绿。待办：无。
+
+【2026-11-03】日历排期色条（用户要求，看排期与并行商单）：**排期区间 = 商单已有排他起止字段**（用户拍板，不新增字段零迁移）；形态保持 el-calendar 月历格子内跨天色条——排他商单从排他起始到结束逐日生成色段（首日左圆角/末日右圆角/中间直角，跨天连条），非排他商单退化为交付截止单日色块，取消商单统一灰色。配色：新建 `apps/web/src/utils/order-color.ts`，10 组浅底深字调色板按商单 id 哈希取模，同商单颜色稳定。每格堆叠上限 4 条，超出显示「+N」；仅当月格渲染（`data.type === 'current-month'`），跨月区间翻页自然续显；点击色条跳详情，悬停 title 显示区间。改动仅 OrdersView.vue + order-color.ts，后端零改动。typecheck + lint 全绿。待办：浏览器验收（两条排他重叠商单并行色条、跨月续显、+N 折叠）。
+
+【2026-11-03】修复：日历视图进详情后返回落错页面。根因：详情页返回按钮写死 `router.replace({name:'orders'})`，重进列表页时本地 viewMode 重置为「列表」。修复：①OrdersView 把视图状态同步进 URL（`?view=calendar`，切换用 replace 不产生历史），挂载时从 query 恢复；②详情页返回改 goBack()——有上一级历史（`router.options.history.state.back` 非空）走 `router.back()`，直接输 URL 进入时才回列表页；删除商单后同样 goBack()。踩坑：vue-router 5.4 没有 canGoBack()（4.6 的 API 未带入/更名），用 history.state.back 判断。typecheck + lint 全绿。待办：浏览器复测 日历→详情→返回 落日历视图。
+
+【2026-11-03】全局界面自适应放大（用户反馈按钮/标签字体偏小）：styles/index.css 新增 `--app-ui-scale: clamp(1.02, 0.000125*100vw + 0.85, 1.22)`（1366≈1.02 / 1920≈1.09 / 2560≈1.17），把 Element Plus 六档字号（--el-font-size-*）、三档控件高度（--el-component-size*）、tag/menu 私有字号（--el-tag-font-size / --el-menu-item-font-size）全部挂到该系数上；页面自定义固定字号同步改造（MainLayout 品牌/页标题/用户区/页脚、OrdersView 日历字号、OrderFormDialog .form-tip、OrderDetailView .brand-name，写法 `calc(17px * var(--app-ui-scale))`）；商单列表固定列宽放宽防挤压（类型/平台/状态/报价/截止/对接人各 +10~20px）。**整体观感只调 :root 里 --app-ui-scale 一行**。typecheck + lint 全绿。待办：浏览器多分辨率验收（1920/2560/1366），若仍偏小调大下限、偏大调小上限。
+
+【2026-11-03】el-dialog 全局高度自适应（用户要求：所有弹窗按屏幕高度自适应，内容过多时弹窗内部滚动，且以后所有弹窗都这样做）：在 styles/index.css「公共组件样式」段新增全局 `.el-dialog` 规则（flex 纵向布局 + `max-height: calc(100vh - var(--el-dialog-margin-top, 15vh) - 50px)` 对齐默认上下 margin；header/footer `flex-shrink:0` 固定；body `flex:1 1 auto` + **`min-height:0`（关键：flex 子项默认 min-height:auto，不加这行内容超高时撑开父级、滚动失效）** + `overflow-y:auto` 内部滚动）。**约定：今后新弹窗直接用 el-dialog 即自动生效，不要写自定义高度滚动逻辑**。ElMessageBox 确认框类名不同不受影响（内容短无需滚动）。待办：浏览器矮窗（1366×768）验收商单新建/编辑弹窗滚动。
+
+【2026-11-03】弹窗加宽（用户反馈太窄）：OrderFormDialog width 560px → 760px；全局 `.el-dialog` 规则补 `max-width: calc(100vw - 48px)` 小屏兜底（el-dialog 不自带窄屏媒体查询，写死 px 宽度会在手机上溢出）。待办：浏览器验收。
+
+【2026-11-03】弹窗滚动条薄荷绿美化：`.el-dialog__body` 滚动条 6px 细窄 + 轨道透明 + 滑块 `--el-color-primary-light-7`（#b6e9da）hover 加深为 light-5；Firefox 用标准属性 scrollbar-width: thin + scrollbar-color（直接写在 body 规则上，Chromium 因有 ::-webkit-scrollbar 伪元素会忽略；**不能用 @supports not selector(::-webkit-scrollbar) 包裹——Firefox 97+ 也认识该选择器，包裹后不生效**）。待办：浏览器验收。
+
+【2026-11-03】弹窗左右内距加宽（用户反馈观感不协调）：`.el-dialog__header/__body/__footer` 左右 padding 统一 20px → 28px，三区同值保证标题/表单/按钮纵向对齐；上下 padding 不动（header 20 / footer 15 / body 30 维持 element-plus 默认）。待办：浏览器验收。
+
+【2026-11-03】商单筛选栏 + 轻量字段补齐（用户拍板「轻量字段先行」方案，稿件审核状态/样品状态两控件禁用占位二期接入）：**数据层**——Order 加 6 字段（orderNo 商单单号/bloggerName 接单博主/settlementStatus 结算状态 NOT NULL default UNSETTLED/contentForm 内容形式/priceType 报价类型/tags String[]，迁移 20261103064644_add_order_filter_fields 已应用，tags 手补 NOT NULL 防 drift）；shared 新增 SettlementStatus（未结算/部分结算/已结清）、ContentForm（图文/短视频/直播/合集）、PriceType（一口价/分成/保底+分成）三枚举 + labels；置换单 priceType 强制 null（同 amount 规则）。**后端筛选**——GET /orders 支持 15 个筛选参数（query-order.dto 全可选），模糊=contains insensitive、平台/标签数组列 hasSome、时间区间 gte/lte、是否延期为派生条件（deliveryDeadline < now 且 status 未达 发布/验收/回款/取消，无独立字段）。**前端**——OrdersView 筛选栏：浅灰底块在卡片 header 下（切换按钮行原样未动），高频 8 字段 + 「更多筛选」折叠面板（进阶 7 字段，审核/样品状态 disabled + tooltip「二期开放」），重置/查询按钮与右上角控件同尺寸；列表/日历共用 orders 数据源天然同步；自定义标签选项从商单数据累积去重收集（allTags，跨查询只增不减）；**数组查询参数序列化**：orderApi.list 用 paramsSerializer: { indexes: null }（axios 默认 statuses[]=A 会让 Nest 收不到 DTO 属性名，去方括号后 Express query parser 自动解析为数组）；**排他冲突预警改全量匹配**（原用筛选后列表，筛选状态下会漏报）。表单弹窗新字段两两成行插入（原有字段行未动），详情页 descriptions 加 6 项展示。shared build + prisma generate + 迁移 + 双端 typecheck/lint 全绿。待办：浏览器验收筛选全流程（组合筛选/折叠面板/重置/日历同步）；二期接审核状态与样品状态筛选。
+
+
+【2026-11-03】修复：筛选单选一个平台/状态时报 "platforms must be an array"。根因：Express query parser 只在同名 key 重复出现时才解析成数组——axios 序列化单值数组得到 ?platforms=DOUYIN，解析结果是字符串，过 @IsArray 直接 400；多选（重复 key）才自动成数组，所以多选时正常。修复：query-order.dto 所有数组字段加 `@Transform(toArray)`（单值包成 [value]，多值原样返回），toArray 放在 DTO 文件顶部并注释踩坑原因；全局 ValidationPipe 已开 transform:true 故装饰器生效。**教训：query 数组参数必须考虑单值情况，不能假设 parser 总是返回数组**。typecheck + lint 全绿。待办：浏览器复测单选/多选平台筛选。
+
+【2026-11-03】修复（重大踩坑）：筛选报「平台不正确」。根因：**class-transformer 0.5 改了 @Transform 的调用签名**——transformFn 收到的是单参数对象 `{ value, key, obj, type, options }`（旧版是 (value, key, ...) 位置参数），toArray 按位置参数写拿到的是整个参数对象，Array.isArray(对象)=false → 包成 [参数对象] → @IsEnum 校验对象非枚举值报「平台不正确」。修复：toArray 改解构 `params.value`。**教训：用 class-transformer 0.5+ 时 @Transform 回调签名是 TransformFnParams 单对象，网上 0.3/0.4 时代的教程（位置参数）全部不适用**；定位时用 plainToInstance + validate 一次性脚本直接看 transform 产物，比猜快得多。已验证：单选/多选/非法值三场景校验行为正确。typecheck + lint 全绿。待办：浏览器复测平台单选/多选筛选。
+
+【2026-11-03】筛选栏拆独立卡片（用户要求）：OrdersView 筛选从表格卡片内拆出，新 `<el-card class="page-card filter-card">` 置于数据卡片上方——筛选卡片只装筛选栏（body padding 收紧 14px），数据卡片保持原 header（标题/切换按钮/新建）+ 表格/日历 + 弹窗，间距 16px。筛选条件与数据源仍共用，行为不变。typecheck + lint 全绿。待办：浏览器验收两卡片视觉。
+
+【2026-11-03】筛选栏排版调整（用户反馈）：①控件高度不齐——根因 el-input-number 三档高度写死 30px，不吃全局 --el-component-size 放大，与放大的 input/select（≈35px）错位；修复 .filter-bar 内 :deep 覆盖 input-number height 为 var(--el-component-size)，input/select wrapper min-height 兜底对齐。②一行 8 个字段太长——.filter-bar 改 grid 固定 4 列折行（高频区两行），操作按钮组 grid-column: 1/-1 独占末行右对齐；折叠面板 filter-extra 同 4 列网格；≤1100px 降 2 列。typecheck + lint 全绿。待办：浏览器验收高度对齐与折行。
+
+【2026-11-03】筛选栏重新设计（用户反馈布局乱、视觉松散）：废弃 4 列等宽 grid，改**行式 + 语义分组**——第一行「标识字段（单号/博主）│业务枚举（平台/状态/结算）│报价区间」，第二行「创建时间/交付截止 + 操作按钮右对齐（更多筛选 link < 重置 < 查询 primary 层级）」，折叠面板第三行（虚线上缘）；组间 1px 浅色竖线分隔、label 固定 64px 右对齐、控件等宽（input 120/select 130/number 88/range 220），跨行对齐成列；控件高度统一 var(--el-component-size)（含 input-number 写死 30px 的覆盖）；≤768 去竖线。typecheck + lint 全绿。待办：浏览器验收（两行是否齐整、竖线分组、按钮层级）。
+
+【2026-11-03】筛选栏报价区间移位（用户要求）：报价区间从第一行末组移到第二行开头——新排布为第一行「标识字段（单号/博主）│业务枚举（平台/状态/结算）」，第二行「报价区间│创建时间/交付截止 + 操作按钮右对齐」；时间字段包进独立 filter-group，与报价组之间延续竖线分隔风格，label 64px 右对齐 + 控件固定宽度保持跨行对齐成列。两行长度更均衡（原第一行含报价最长、第二行短）。待办：浏览器验收。
+
+【2026-11-03】筛选栏竖线对齐（用户要求）：两行第一条竖线垂直对齐——新增规则 `.filter-row > .filter-group:first-child { width: 392px }`（392 = 2×(label64+gap6+input120)+组内gap12，即第一行标识组实际宽度），两行首组同宽后竖线自动对齐；第二行报价组（≈270px）右侧留白、时间组后移。≤768 断点恢复 width:auto（竖线已移除无需对齐）。注意：若首组控件宽度调整需同步重算 392。待办：浏览器验收。
+
+【2026-11-03】商单列表加列（用户反馈列少、品牌方被拉长、界面显空）：新增 4 列——商单单号（150，null 显示 —）、接单博主（110）、结算状态（100，el-tag，新增 SETTLEMENT_STATUS_TAG 映射：未结算灰/部分结算橙/已结清绿）、内容形式（90，文本）。列顺序：单号/品牌方/博主/类型/平台/状态/结算/内容形式/报价/交付截止/对接人/操作；品牌方保持 min-width 弹性列（更宽屏时适度拉长可接受）。vue-tsc 全绿。待办：浏览器验收。
+
+【2026-11-03】商单列表分页（用户要求）：GET /orders 支持分页——DTO 加 page/pageSize（@Type(()=>Number) 转 query 字符串 + @IsInt/@Min(1)，pageSize @Max(100)），**成对传入才分页，不传返回全量**（日历视图色条与排他冲突全量匹配需要）；响应结构统一改为 { items, total, page, pageSize }（全量时 page=1、pageSize=total），service 分页用 count + skip/take。前端：orders.ts list() 返回 OrderListResult；OrdersView 加 pagination reactive（默认 10/页），fetchOrders 按视图决定是否传分页（日历全量），viewMode watch 里切换视图重新取数；查询/重置回第 1 页（防落在空页），删除当前页最后一条自动回退一页；el-pagination（total/sizes/prev/pager/next/jumper）仅列表视图渲染，**用统一 @change 事件**（element-plus 2.14，改 pageSize 时组件会连带重置 current-page，分开绑 current-change/size-change 会双触发重复请求）；OrderDetailView 排他预警同步取 result.items。双端 typecheck + lint 全绿。待办：浏览器验收翻页/改每页数量/删除回退/日历不受分页影响。

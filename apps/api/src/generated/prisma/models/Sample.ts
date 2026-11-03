@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.js"
 
 /**
  * Model Sample
- * 样品置换台账表（阶段2，表先预留）
+ * 样品置换台账表（归属商单，删除商单时级联删除）
  */
 export type SampleModel = runtime.Types.Result.DefaultSelection<Prisma.$SamplePayload>
 
@@ -37,8 +37,7 @@ export type SampleSumAggregateOutputType = {
 export type SampleMinAggregateOutputType = {
   id: string | null
   userId: string | null
-  brandName: string | null
-  contactName: string | null
+  orderId: string | null
   sampleName: string | null
   estimateCost: runtime.Decimal | null
   receiveTime: Date | null
@@ -53,8 +52,7 @@ export type SampleMinAggregateOutputType = {
 export type SampleMaxAggregateOutputType = {
   id: string | null
   userId: string | null
-  brandName: string | null
-  contactName: string | null
+  orderId: string | null
   sampleName: string | null
   estimateCost: runtime.Decimal | null
   receiveTime: Date | null
@@ -69,8 +67,7 @@ export type SampleMaxAggregateOutputType = {
 export type SampleCountAggregateOutputType = {
   id: number
   userId: number
-  brandName: number
-  contactName: number
+  orderId: number
   sampleName: number
   estimateCost: number
   receiveTime: number
@@ -95,8 +92,7 @@ export type SampleSumAggregateInputType = {
 export type SampleMinAggregateInputType = {
   id?: true
   userId?: true
-  brandName?: true
-  contactName?: true
+  orderId?: true
   sampleName?: true
   estimateCost?: true
   receiveTime?: true
@@ -111,8 +107,7 @@ export type SampleMinAggregateInputType = {
 export type SampleMaxAggregateInputType = {
   id?: true
   userId?: true
-  brandName?: true
-  contactName?: true
+  orderId?: true
   sampleName?: true
   estimateCost?: true
   receiveTime?: true
@@ -127,8 +122,7 @@ export type SampleMaxAggregateInputType = {
 export type SampleCountAggregateInputType = {
   id?: true
   userId?: true
-  brandName?: true
-  contactName?: true
+  orderId?: true
   sampleName?: true
   estimateCost?: true
   receiveTime?: true
@@ -230,8 +224,7 @@ export type SampleGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 export type SampleGroupByOutputType = {
   id: string
   userId: string
-  brandName: string
-  contactName: string | null
+  orderId: string
   sampleName: string
   estimateCost: runtime.Decimal | null
   receiveTime: Date | null
@@ -269,8 +262,7 @@ export type SampleWhereInput = {
   NOT?: Prisma.SampleWhereInput | Prisma.SampleWhereInput[]
   id?: Prisma.StringFilter<"Sample"> | string
   userId?: Prisma.StringFilter<"Sample"> | string
-  brandName?: Prisma.StringFilter<"Sample"> | string
-  contactName?: Prisma.StringNullableFilter<"Sample"> | string | null
+  orderId?: Prisma.StringFilter<"Sample"> | string
   sampleName?: Prisma.StringFilter<"Sample"> | string
   estimateCost?: Prisma.DecimalNullableFilter<"Sample"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Prisma.DateTimeNullableFilter<"Sample"> | Date | string | null
@@ -281,13 +273,14 @@ export type SampleWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Sample"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Sample"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
+  contents?: Prisma.ContentSampleListRelationFilter
 }
 
 export type SampleOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  brandName?: Prisma.SortOrder
-  contactName?: Prisma.SortOrderInput | Prisma.SortOrder
+  orderId?: Prisma.SortOrder
   sampleName?: Prisma.SortOrder
   estimateCost?: Prisma.SortOrderInput | Prisma.SortOrder
   receiveTime?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -298,6 +291,8 @@ export type SampleOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  order?: Prisma.OrderOrderByWithRelationInput
+  contents?: Prisma.ContentSampleOrderByRelationAggregateInput
 }
 
 export type SampleWhereUniqueInput = Prisma.AtLeast<{
@@ -306,8 +301,7 @@ export type SampleWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.SampleWhereInput[]
   NOT?: Prisma.SampleWhereInput | Prisma.SampleWhereInput[]
   userId?: Prisma.StringFilter<"Sample"> | string
-  brandName?: Prisma.StringFilter<"Sample"> | string
-  contactName?: Prisma.StringNullableFilter<"Sample"> | string | null
+  orderId?: Prisma.StringFilter<"Sample"> | string
   sampleName?: Prisma.StringFilter<"Sample"> | string
   estimateCost?: Prisma.DecimalNullableFilter<"Sample"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Prisma.DateTimeNullableFilter<"Sample"> | Date | string | null
@@ -318,13 +312,14 @@ export type SampleWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Sample"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Sample"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
+  contents?: Prisma.ContentSampleListRelationFilter
 }, "id">
 
 export type SampleOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  brandName?: Prisma.SortOrder
-  contactName?: Prisma.SortOrderInput | Prisma.SortOrder
+  orderId?: Prisma.SortOrder
   sampleName?: Prisma.SortOrder
   estimateCost?: Prisma.SortOrderInput | Prisma.SortOrder
   receiveTime?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -347,8 +342,7 @@ export type SampleScalarWhereWithAggregatesInput = {
   NOT?: Prisma.SampleScalarWhereWithAggregatesInput | Prisma.SampleScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Sample"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Sample"> | string
-  brandName?: Prisma.StringWithAggregatesFilter<"Sample"> | string
-  contactName?: Prisma.StringNullableWithAggregatesFilter<"Sample"> | string | null
+  orderId?: Prisma.StringWithAggregatesFilter<"Sample"> | string
   sampleName?: Prisma.StringWithAggregatesFilter<"Sample"> | string
   estimateCost?: Prisma.DecimalNullableWithAggregatesFilter<"Sample"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Prisma.DateTimeNullableWithAggregatesFilter<"Sample"> | Date | string | null
@@ -362,8 +356,6 @@ export type SampleScalarWhereWithAggregatesInput = {
 
 export type SampleCreateInput = {
   id?: string
-  brandName: string
-  contactName?: string | null
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Date | string | null
@@ -374,13 +366,14 @@ export type SampleCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSamplesInput
+  order: Prisma.OrderCreateNestedOneWithoutSamplesInput
+  contents?: Prisma.ContentSampleCreateNestedManyWithoutSampleInput
 }
 
 export type SampleUncheckedCreateInput = {
   id?: string
   userId: string
-  brandName: string
-  contactName?: string | null
+  orderId: string
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Date | string | null
@@ -390,12 +383,11 @@ export type SampleUncheckedCreateInput = {
   remark?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  contents?: Prisma.ContentSampleUncheckedCreateNestedManyWithoutSampleInput
 }
 
 export type SampleUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  brandName?: Prisma.StringFieldUpdateOperationsInput | string
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -406,13 +398,14 @@ export type SampleUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSamplesNestedInput
+  order?: Prisma.OrderUpdateOneRequiredWithoutSamplesNestedInput
+  contents?: Prisma.ContentSampleUpdateManyWithoutSampleNestedInput
 }
 
 export type SampleUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  brandName?: Prisma.StringFieldUpdateOperationsInput | string
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderId?: Prisma.StringFieldUpdateOperationsInput | string
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -422,13 +415,13 @@ export type SampleUncheckedUpdateInput = {
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contents?: Prisma.ContentSampleUncheckedUpdateManyWithoutSampleNestedInput
 }
 
 export type SampleCreateManyInput = {
   id?: string
   userId: string
-  brandName: string
-  contactName?: string | null
+  orderId: string
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Date | string | null
@@ -442,8 +435,6 @@ export type SampleCreateManyInput = {
 
 export type SampleUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  brandName?: Prisma.StringFieldUpdateOperationsInput | string
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -458,8 +449,7 @@ export type SampleUpdateManyMutationInput = {
 export type SampleUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  brandName?: Prisma.StringFieldUpdateOperationsInput | string
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderId?: Prisma.StringFieldUpdateOperationsInput | string
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -484,8 +474,7 @@ export type SampleOrderByRelationAggregateInput = {
 export type SampleCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  brandName?: Prisma.SortOrder
-  contactName?: Prisma.SortOrder
+  orderId?: Prisma.SortOrder
   sampleName?: Prisma.SortOrder
   estimateCost?: Prisma.SortOrder
   receiveTime?: Prisma.SortOrder
@@ -504,8 +493,7 @@ export type SampleAvgOrderByAggregateInput = {
 export type SampleMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  brandName?: Prisma.SortOrder
-  contactName?: Prisma.SortOrder
+  orderId?: Prisma.SortOrder
   sampleName?: Prisma.SortOrder
   estimateCost?: Prisma.SortOrder
   receiveTime?: Prisma.SortOrder
@@ -520,8 +508,7 @@ export type SampleMaxOrderByAggregateInput = {
 export type SampleMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  brandName?: Prisma.SortOrder
-  contactName?: Prisma.SortOrder
+  orderId?: Prisma.SortOrder
   sampleName?: Prisma.SortOrder
   estimateCost?: Prisma.SortOrder
   receiveTime?: Prisma.SortOrder
@@ -535,6 +522,11 @@ export type SampleMinOrderByAggregateInput = {
 
 export type SampleSumOrderByAggregateInput = {
   estimateCost?: Prisma.SortOrder
+}
+
+export type SampleScalarRelationFilter = {
+  is?: Prisma.SampleWhereInput
+  isNot?: Prisma.SampleWhereInput
 }
 
 export type SampleCreateNestedManyWithoutUserInput = {
@@ -583,10 +575,64 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
 }
 
+export type SampleCreateNestedManyWithoutOrderInput = {
+  create?: Prisma.XOR<Prisma.SampleCreateWithoutOrderInput, Prisma.SampleUncheckedCreateWithoutOrderInput> | Prisma.SampleCreateWithoutOrderInput[] | Prisma.SampleUncheckedCreateWithoutOrderInput[]
+  connectOrCreate?: Prisma.SampleCreateOrConnectWithoutOrderInput | Prisma.SampleCreateOrConnectWithoutOrderInput[]
+  createMany?: Prisma.SampleCreateManyOrderInputEnvelope
+  connect?: Prisma.SampleWhereUniqueInput | Prisma.SampleWhereUniqueInput[]
+}
+
+export type SampleUncheckedCreateNestedManyWithoutOrderInput = {
+  create?: Prisma.XOR<Prisma.SampleCreateWithoutOrderInput, Prisma.SampleUncheckedCreateWithoutOrderInput> | Prisma.SampleCreateWithoutOrderInput[] | Prisma.SampleUncheckedCreateWithoutOrderInput[]
+  connectOrCreate?: Prisma.SampleCreateOrConnectWithoutOrderInput | Prisma.SampleCreateOrConnectWithoutOrderInput[]
+  createMany?: Prisma.SampleCreateManyOrderInputEnvelope
+  connect?: Prisma.SampleWhereUniqueInput | Prisma.SampleWhereUniqueInput[]
+}
+
+export type SampleUpdateManyWithoutOrderNestedInput = {
+  create?: Prisma.XOR<Prisma.SampleCreateWithoutOrderInput, Prisma.SampleUncheckedCreateWithoutOrderInput> | Prisma.SampleCreateWithoutOrderInput[] | Prisma.SampleUncheckedCreateWithoutOrderInput[]
+  connectOrCreate?: Prisma.SampleCreateOrConnectWithoutOrderInput | Prisma.SampleCreateOrConnectWithoutOrderInput[]
+  upsert?: Prisma.SampleUpsertWithWhereUniqueWithoutOrderInput | Prisma.SampleUpsertWithWhereUniqueWithoutOrderInput[]
+  createMany?: Prisma.SampleCreateManyOrderInputEnvelope
+  set?: Prisma.SampleWhereUniqueInput | Prisma.SampleWhereUniqueInput[]
+  disconnect?: Prisma.SampleWhereUniqueInput | Prisma.SampleWhereUniqueInput[]
+  delete?: Prisma.SampleWhereUniqueInput | Prisma.SampleWhereUniqueInput[]
+  connect?: Prisma.SampleWhereUniqueInput | Prisma.SampleWhereUniqueInput[]
+  update?: Prisma.SampleUpdateWithWhereUniqueWithoutOrderInput | Prisma.SampleUpdateWithWhereUniqueWithoutOrderInput[]
+  updateMany?: Prisma.SampleUpdateManyWithWhereWithoutOrderInput | Prisma.SampleUpdateManyWithWhereWithoutOrderInput[]
+  deleteMany?: Prisma.SampleScalarWhereInput | Prisma.SampleScalarWhereInput[]
+}
+
+export type SampleUncheckedUpdateManyWithoutOrderNestedInput = {
+  create?: Prisma.XOR<Prisma.SampleCreateWithoutOrderInput, Prisma.SampleUncheckedCreateWithoutOrderInput> | Prisma.SampleCreateWithoutOrderInput[] | Prisma.SampleUncheckedCreateWithoutOrderInput[]
+  connectOrCreate?: Prisma.SampleCreateOrConnectWithoutOrderInput | Prisma.SampleCreateOrConnectWithoutOrderInput[]
+  upsert?: Prisma.SampleUpsertWithWhereUniqueWithoutOrderInput | Prisma.SampleUpsertWithWhereUniqueWithoutOrderInput[]
+  createMany?: Prisma.SampleCreateManyOrderInputEnvelope
+  set?: Prisma.SampleWhereUniqueInput | Prisma.SampleWhereUniqueInput[]
+  disconnect?: Prisma.SampleWhereUniqueInput | Prisma.SampleWhereUniqueInput[]
+  delete?: Prisma.SampleWhereUniqueInput | Prisma.SampleWhereUniqueInput[]
+  connect?: Prisma.SampleWhereUniqueInput | Prisma.SampleWhereUniqueInput[]
+  update?: Prisma.SampleUpdateWithWhereUniqueWithoutOrderInput | Prisma.SampleUpdateWithWhereUniqueWithoutOrderInput[]
+  updateMany?: Prisma.SampleUpdateManyWithWhereWithoutOrderInput | Prisma.SampleUpdateManyWithWhereWithoutOrderInput[]
+  deleteMany?: Prisma.SampleScalarWhereInput | Prisma.SampleScalarWhereInput[]
+}
+
+export type SampleCreateNestedOneWithoutContentsInput = {
+  create?: Prisma.XOR<Prisma.SampleCreateWithoutContentsInput, Prisma.SampleUncheckedCreateWithoutContentsInput>
+  connectOrCreate?: Prisma.SampleCreateOrConnectWithoutContentsInput
+  connect?: Prisma.SampleWhereUniqueInput
+}
+
+export type SampleUpdateOneRequiredWithoutContentsNestedInput = {
+  create?: Prisma.XOR<Prisma.SampleCreateWithoutContentsInput, Prisma.SampleUncheckedCreateWithoutContentsInput>
+  connectOrCreate?: Prisma.SampleCreateOrConnectWithoutContentsInput
+  upsert?: Prisma.SampleUpsertWithoutContentsInput
+  connect?: Prisma.SampleWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SampleUpdateToOneWithWhereWithoutContentsInput, Prisma.SampleUpdateWithoutContentsInput>, Prisma.SampleUncheckedUpdateWithoutContentsInput>
+}
+
 export type SampleCreateWithoutUserInput = {
   id?: string
-  brandName: string
-  contactName?: string | null
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Date | string | null
@@ -596,12 +642,13 @@ export type SampleCreateWithoutUserInput = {
   remark?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  order: Prisma.OrderCreateNestedOneWithoutSamplesInput
+  contents?: Prisma.ContentSampleCreateNestedManyWithoutSampleInput
 }
 
 export type SampleUncheckedCreateWithoutUserInput = {
   id?: string
-  brandName: string
-  contactName?: string | null
+  orderId: string
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Date | string | null
@@ -611,6 +658,7 @@ export type SampleUncheckedCreateWithoutUserInput = {
   remark?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  contents?: Prisma.ContentSampleUncheckedCreateNestedManyWithoutSampleInput
 }
 
 export type SampleCreateOrConnectWithoutUserInput = {
@@ -645,8 +693,7 @@ export type SampleScalarWhereInput = {
   NOT?: Prisma.SampleScalarWhereInput | Prisma.SampleScalarWhereInput[]
   id?: Prisma.StringFilter<"Sample"> | string
   userId?: Prisma.StringFilter<"Sample"> | string
-  brandName?: Prisma.StringFilter<"Sample"> | string
-  contactName?: Prisma.StringNullableFilter<"Sample"> | string | null
+  orderId?: Prisma.StringFilter<"Sample"> | string
   sampleName?: Prisma.StringFilter<"Sample"> | string
   estimateCost?: Prisma.DecimalNullableFilter<"Sample"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Prisma.DateTimeNullableFilter<"Sample"> | Date | string | null
@@ -658,10 +705,141 @@ export type SampleScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Sample"> | Date | string
 }
 
+export type SampleCreateWithoutOrderInput = {
+  id?: string
+  sampleName: string
+  estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receiveTime?: Date | string | null
+  sendTime?: Date | string | null
+  requirement?: string | null
+  status: string
+  remark?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutSamplesInput
+  contents?: Prisma.ContentSampleCreateNestedManyWithoutSampleInput
+}
+
+export type SampleUncheckedCreateWithoutOrderInput = {
+  id?: string
+  userId: string
+  sampleName: string
+  estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receiveTime?: Date | string | null
+  sendTime?: Date | string | null
+  requirement?: string | null
+  status: string
+  remark?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  contents?: Prisma.ContentSampleUncheckedCreateNestedManyWithoutSampleInput
+}
+
+export type SampleCreateOrConnectWithoutOrderInput = {
+  where: Prisma.SampleWhereUniqueInput
+  create: Prisma.XOR<Prisma.SampleCreateWithoutOrderInput, Prisma.SampleUncheckedCreateWithoutOrderInput>
+}
+
+export type SampleCreateManyOrderInputEnvelope = {
+  data: Prisma.SampleCreateManyOrderInput | Prisma.SampleCreateManyOrderInput[]
+  skipDuplicates?: boolean
+}
+
+export type SampleUpsertWithWhereUniqueWithoutOrderInput = {
+  where: Prisma.SampleWhereUniqueInput
+  update: Prisma.XOR<Prisma.SampleUpdateWithoutOrderInput, Prisma.SampleUncheckedUpdateWithoutOrderInput>
+  create: Prisma.XOR<Prisma.SampleCreateWithoutOrderInput, Prisma.SampleUncheckedCreateWithoutOrderInput>
+}
+
+export type SampleUpdateWithWhereUniqueWithoutOrderInput = {
+  where: Prisma.SampleWhereUniqueInput
+  data: Prisma.XOR<Prisma.SampleUpdateWithoutOrderInput, Prisma.SampleUncheckedUpdateWithoutOrderInput>
+}
+
+export type SampleUpdateManyWithWhereWithoutOrderInput = {
+  where: Prisma.SampleScalarWhereInput
+  data: Prisma.XOR<Prisma.SampleUpdateManyMutationInput, Prisma.SampleUncheckedUpdateManyWithoutOrderInput>
+}
+
+export type SampleCreateWithoutContentsInput = {
+  id?: string
+  sampleName: string
+  estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receiveTime?: Date | string | null
+  sendTime?: Date | string | null
+  requirement?: string | null
+  status: string
+  remark?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutSamplesInput
+  order: Prisma.OrderCreateNestedOneWithoutSamplesInput
+}
+
+export type SampleUncheckedCreateWithoutContentsInput = {
+  id?: string
+  userId: string
+  orderId: string
+  sampleName: string
+  estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receiveTime?: Date | string | null
+  sendTime?: Date | string | null
+  requirement?: string | null
+  status: string
+  remark?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SampleCreateOrConnectWithoutContentsInput = {
+  where: Prisma.SampleWhereUniqueInput
+  create: Prisma.XOR<Prisma.SampleCreateWithoutContentsInput, Prisma.SampleUncheckedCreateWithoutContentsInput>
+}
+
+export type SampleUpsertWithoutContentsInput = {
+  update: Prisma.XOR<Prisma.SampleUpdateWithoutContentsInput, Prisma.SampleUncheckedUpdateWithoutContentsInput>
+  create: Prisma.XOR<Prisma.SampleCreateWithoutContentsInput, Prisma.SampleUncheckedCreateWithoutContentsInput>
+  where?: Prisma.SampleWhereInput
+}
+
+export type SampleUpdateToOneWithWhereWithoutContentsInput = {
+  where?: Prisma.SampleWhereInput
+  data: Prisma.XOR<Prisma.SampleUpdateWithoutContentsInput, Prisma.SampleUncheckedUpdateWithoutContentsInput>
+}
+
+export type SampleUpdateWithoutContentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sampleName?: Prisma.StringFieldUpdateOperationsInput | string
+  estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutSamplesNestedInput
+  order?: Prisma.OrderUpdateOneRequiredWithoutSamplesNestedInput
+}
+
+export type SampleUncheckedUpdateWithoutContentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  sampleName?: Prisma.StringFieldUpdateOperationsInput | string
+  estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type SampleCreateManyUserInput = {
   id?: string
-  brandName: string
-  contactName?: string | null
+  orderId: string
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Date | string | null
@@ -675,8 +853,6 @@ export type SampleCreateManyUserInput = {
 
 export type SampleUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  brandName?: Prisma.StringFieldUpdateOperationsInput | string
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -686,12 +862,13 @@ export type SampleUpdateWithoutUserInput = {
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  order?: Prisma.OrderUpdateOneRequiredWithoutSamplesNestedInput
+  contents?: Prisma.ContentSampleUpdateManyWithoutSampleNestedInput
 }
 
 export type SampleUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  brandName?: Prisma.StringFieldUpdateOperationsInput | string
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderId?: Prisma.StringFieldUpdateOperationsInput | string
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -701,12 +878,12 @@ export type SampleUncheckedUpdateWithoutUserInput = {
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contents?: Prisma.ContentSampleUncheckedUpdateManyWithoutSampleNestedInput
 }
 
 export type SampleUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  brandName?: Prisma.StringFieldUpdateOperationsInput | string
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderId?: Prisma.StringFieldUpdateOperationsInput | string
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -718,13 +895,99 @@ export type SampleUncheckedUpdateManyWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type SampleCreateManyOrderInput = {
+  id?: string
+  userId: string
+  sampleName: string
+  estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receiveTime?: Date | string | null
+  sendTime?: Date | string | null
+  requirement?: string | null
+  status: string
+  remark?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SampleUpdateWithoutOrderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sampleName?: Prisma.StringFieldUpdateOperationsInput | string
+  estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutSamplesNestedInput
+  contents?: Prisma.ContentSampleUpdateManyWithoutSampleNestedInput
+}
+
+export type SampleUncheckedUpdateWithoutOrderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  sampleName?: Prisma.StringFieldUpdateOperationsInput | string
+  estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contents?: Prisma.ContentSampleUncheckedUpdateManyWithoutSampleNestedInput
+}
+
+export type SampleUncheckedUpdateManyWithoutOrderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  sampleName?: Prisma.StringFieldUpdateOperationsInput | string
+  estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+
+/**
+ * Count Type SampleCountOutputType
+ */
+
+export type SampleCountOutputType = {
+  contents: number
+}
+
+export type SampleCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  contents?: boolean | SampleCountOutputTypeCountContentsArgs
+}
+
+/**
+ * SampleCountOutputType without action
+ */
+export type SampleCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SampleCountOutputType
+   */
+  select?: Prisma.SampleCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * SampleCountOutputType without action
+ */
+export type SampleCountOutputTypeCountContentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContentSampleWhereInput
+}
 
 
 export type SampleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
-  brandName?: boolean
-  contactName?: boolean
+  orderId?: boolean
   sampleName?: boolean
   estimateCost?: boolean
   receiveTime?: boolean
@@ -735,13 +998,15 @@ export type SampleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
+  contents?: boolean | Prisma.Sample$contentsArgs<ExtArgs>
+  _count?: boolean | Prisma.SampleCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sample"]>
 
 export type SampleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
-  brandName?: boolean
-  contactName?: boolean
+  orderId?: boolean
   sampleName?: boolean
   estimateCost?: boolean
   receiveTime?: boolean
@@ -752,13 +1017,13 @@ export type SampleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sample"]>
 
 export type SampleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
-  brandName?: boolean
-  contactName?: boolean
+  orderId?: boolean
   sampleName?: boolean
   estimateCost?: boolean
   receiveTime?: boolean
@@ -769,13 +1034,13 @@ export type SampleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sample"]>
 
 export type SampleSelectScalar = {
   id?: boolean
   userId?: boolean
-  brandName?: boolean
-  contactName?: boolean
+  orderId?: boolean
   sampleName?: boolean
   estimateCost?: boolean
   receiveTime?: boolean
@@ -787,27 +1052,33 @@ export type SampleSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SampleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "brandName" | "contactName" | "sampleName" | "estimateCost" | "receiveTime" | "sendTime" | "requirement" | "status" | "remark" | "createdAt" | "updatedAt", ExtArgs["result"]["sample"]>
+export type SampleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "orderId" | "sampleName" | "estimateCost" | "receiveTime" | "sendTime" | "requirement" | "status" | "remark" | "createdAt" | "updatedAt", ExtArgs["result"]["sample"]>
 export type SampleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
+  contents?: boolean | Prisma.Sample$contentsArgs<ExtArgs>
+  _count?: boolean | Prisma.SampleCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SampleIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
 }
 export type SampleIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
 }
 
 export type $SamplePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Sample"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
+    order: Prisma.$OrderPayload<ExtArgs>
+    contents: Prisma.$ContentSamplePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
-    brandName: string
-    contactName: string | null
+    orderId: string
     sampleName: string
     estimateCost: runtime.Decimal | null
     receiveTime: Date | null
@@ -1212,6 +1483,8 @@ readonly fields: SampleFieldRefs;
 export interface Prisma__SampleClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  order<T extends Prisma.OrderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderDefaultArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  contents<T extends Prisma.Sample$contentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Sample$contentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContentSamplePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1243,8 +1516,7 @@ export interface Prisma__SampleClient<T, Null = never, ExtArgs extends runtime.T
 export interface SampleFieldRefs {
   readonly id: Prisma.FieldRef<"Sample", 'String'>
   readonly userId: Prisma.FieldRef<"Sample", 'String'>
-  readonly brandName: Prisma.FieldRef<"Sample", 'String'>
-  readonly contactName: Prisma.FieldRef<"Sample", 'String'>
+  readonly orderId: Prisma.FieldRef<"Sample", 'String'>
   readonly sampleName: Prisma.FieldRef<"Sample", 'String'>
   readonly estimateCost: Prisma.FieldRef<"Sample", 'Decimal'>
   readonly receiveTime: Prisma.FieldRef<"Sample", 'DateTime'>
@@ -1652,6 +1924,30 @@ export type SampleDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Limit how many Samples to delete.
    */
   limit?: number
+}
+
+/**
+ * Sample.contents
+ */
+export type Sample$contentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContentSample
+   */
+  select?: Prisma.ContentSampleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ContentSample
+   */
+  omit?: Prisma.ContentSampleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContentSampleInclude<ExtArgs> | null
+  where?: Prisma.ContentSampleWhereInput
+  orderBy?: Prisma.ContentSampleOrderByWithRelationInput | Prisma.ContentSampleOrderByWithRelationInput[]
+  cursor?: Prisma.ContentSampleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContentSampleScalarFieldEnum | Prisma.ContentSampleScalarFieldEnum[]
 }
 
 /**

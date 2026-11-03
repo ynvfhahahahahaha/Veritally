@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { AxiosError, AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
+import type { AxiosError, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { clearTokens, getAccessToken, getRefreshToken, setTokens } from '@/utils/token';
 
 /** 后端统一响应格式：code 0 成功，失败 code 为 HTTP 状态码 */
@@ -55,8 +55,10 @@ function refreshAccessToken(): Promise<string> {
 }
 
 request.interceptors.response.use(
-  // 成功：直接解包 data 字段
-  (response) => (response.data as ApiResponse<unknown>).data,
+  // 成功：直接解包 data 字段。
+  // 拦截器契约要求返回 AxiosResponse，此处返回解包后的数据是设计使然，
+  // 下游 get/post 等包装函数的泛型才是真实出参类型，用断言绕开 axios 的类型约束。
+  (response) => (response.data as ApiResponse<unknown>).data as unknown as AxiosResponse,
   async (error: AxiosError<ApiResponse<unknown>>) => {
     const config = error.config as RetryConfig | undefined;
     const url = config?.url ?? '';
@@ -98,6 +100,10 @@ export function post<T>(url: string, data?: unknown, config?: AxiosRequestConfig
 
 export function put<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
   return request.put(url, data, config) as unknown as Promise<T>;
+}
+
+export function patch<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+  return request.patch(url, data, config) as unknown as Promise<T>;
 }
 
 export function del<T>(url: string, config?: AxiosRequestConfig): Promise<T> {

@@ -400,7 +400,9 @@ export const ModelName = {
   User: 'User',
   Content: 'Content',
   Transaction: 'Transaction',
-  Sample: 'Sample'
+  Sample: 'Sample',
+  Order: 'Order',
+  ContentSample: 'ContentSample'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -416,7 +418,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "content" | "transaction" | "sample"
+    modelProps: "user" | "content" | "transaction" | "sample" | "order" | "contentSample"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -716,6 +718,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Order: {
+      payload: Prisma.$OrderPayload<ExtArgs>
+      fields: Prisma.OrderFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OrderFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OrderFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderPayload>
+        }
+        findFirst: {
+          args: Prisma.OrderFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OrderFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderPayload>
+        }
+        findMany: {
+          args: Prisma.OrderFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderPayload>[]
+        }
+        create: {
+          args: Prisma.OrderCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderPayload>
+        }
+        createMany: {
+          args: Prisma.OrderCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OrderCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderPayload>[]
+        }
+        delete: {
+          args: Prisma.OrderDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderPayload>
+        }
+        update: {
+          args: Prisma.OrderUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderPayload>
+        }
+        deleteMany: {
+          args: Prisma.OrderDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OrderUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OrderUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderPayload>[]
+        }
+        upsert: {
+          args: Prisma.OrderUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderPayload>
+        }
+        aggregate: {
+          args: Prisma.OrderAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOrder>
+        }
+        groupBy: {
+          args: Prisma.OrderGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrderGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OrderCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrderCountAggregateOutputType> | number
+        }
+      }
+    }
+    ContentSample: {
+      payload: Prisma.$ContentSamplePayload<ExtArgs>
+      fields: Prisma.ContentSampleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ContentSampleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentSamplePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ContentSampleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentSamplePayload>
+        }
+        findFirst: {
+          args: Prisma.ContentSampleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentSamplePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ContentSampleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentSamplePayload>
+        }
+        findMany: {
+          args: Prisma.ContentSampleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentSamplePayload>[]
+        }
+        create: {
+          args: Prisma.ContentSampleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentSamplePayload>
+        }
+        createMany: {
+          args: Prisma.ContentSampleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ContentSampleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentSamplePayload>[]
+        }
+        delete: {
+          args: Prisma.ContentSampleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentSamplePayload>
+        }
+        update: {
+          args: Prisma.ContentSampleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentSamplePayload>
+        }
+        deleteMany: {
+          args: Prisma.ContentSampleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ContentSampleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ContentSampleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentSamplePayload>[]
+        }
+        upsert: {
+          args: Prisma.ContentSampleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContentSamplePayload>
+        }
+        aggregate: {
+          args: Prisma.ContentSampleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateContentSample>
+        }
+        groupBy: {
+          args: Prisma.ContentSampleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ContentSampleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ContentSampleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ContentSampleCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -789,6 +939,7 @@ export const TransactionScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   contentId: 'contentId',
+  orderId: 'orderId',
   tradeTime: 'tradeTime',
   type: 'type',
   category: 'category',
@@ -807,8 +958,7 @@ export type TransactionScalarFieldEnum = (typeof TransactionScalarFieldEnum)[key
 export const SampleScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
-  brandName: 'brandName',
-  contactName: 'contactName',
+  orderId: 'orderId',
   sampleName: 'sampleName',
   estimateCost: 'estimateCost',
   receiveTime: 'receiveTime',
@@ -821,6 +971,47 @@ export const SampleScalarFieldEnum = {
 } as const
 
 export type SampleScalarFieldEnum = (typeof SampleScalarFieldEnum)[keyof typeof SampleScalarFieldEnum]
+
+
+export const OrderScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  brandName: 'brandName',
+  orderNo: 'orderNo',
+  bloggerName: 'bloggerName',
+  contactName: 'contactName',
+  contactWechat: 'contactWechat',
+  platform: 'platform',
+  brief: 'brief',
+  amount: 'amount',
+  orderType: 'orderType',
+  status: 'status',
+  settlementStatus: 'settlementStatus',
+  contentForm: 'contentForm',
+  priceType: 'priceType',
+  tags: 'tags',
+  deliveryDeadline: 'deliveryDeadline',
+  isExclusive: 'isExclusive',
+  exclusiveStart: 'exclusiveStart',
+  exclusiveEnd: 'exclusiveEnd',
+  attachments: 'attachments',
+  remark: 'remark',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
+
+
+export const ContentSampleScalarFieldEnum = {
+  contentId: 'contentId',
+  sampleId: 'sampleId',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ContentSampleScalarFieldEnum = (typeof ContentSampleScalarFieldEnum)[keyof typeof ContentSampleScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -892,6 +1083,13 @@ export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
  * Reference to a field of type 'Decimal[]'
  */
 export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -1063,6 +1261,8 @@ export type GlobalOmitConfig = {
   content?: Prisma.ContentOmit
   transaction?: Prisma.TransactionOmit
   sample?: Prisma.SampleOmit
+  order?: Prisma.OrderOmit
+  contentSample?: Prisma.ContentSampleOmit
 }
 
 /* Types for Logging */
