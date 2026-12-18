@@ -119,3 +119,7 @@ docs                项目文档
 - NestJS 装饰器参数上的 DTO 必须**值导入**（不能 `import type`），且 tsconfig 不能开 `isolatedModules`，否则 `design:paramtypes` 元数据丢失
 - NestJS 12 为纯 ESM，api 包需 `"type": "module"` + 相对 import 带 `.js` 后缀；测试用 Vitest 而非 jest
 - 详细踩坑记录见 `CLAUDE.md` 工作日志
+
+## 接口流程图
+-- 发送验证码接口 ：POST /api/auth/send-code，输入手机号，返回成功失败
+-- 注册接口 ：POST /api/auth/register，输入手机号、验证码、密码、昵称，返回 access token 和 refresh token

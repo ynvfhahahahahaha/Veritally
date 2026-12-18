@@ -31,7 +31,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
     @Inject(REDIS_CLIENT) private readonly redis: Redis,
     @Inject(SMS_PROVIDER) private readonly smsProvider: SMSProvider,
-  ) {}
+  ) { }
 
   /** 发送注册验证码：60 秒冷却，Redis 存 5 分钟 */
   async sendCode(dto: SendCodeDto): Promise<void> {
@@ -40,21 +40,26 @@ export class AuthService {
     if (!phone) {
       throw new BadRequestException('手机号不能为空');
     }
+    // 生成redis冷却标记sms:cooldown:${phone}
     const cooldownKey = AUTH_CONSTANTS.REDIS_KEYS.smsCooldown(phone);
+    // 判断redis中是否存在，1存在，0不存在
     if (await this.redis.exists(cooldownKey)) {
       throw new BadRequestException(
         `验证码发送过于频繁，请 ${AUTH_CONSTANTS.SMS_COOLDOWN_SECONDS} 秒后重试`,
       );
     }
-
+    // 生成的验证码
     const code = AUTH_CONSTANTS.MOCK_CODE;
+    // 发送验证码
     await this.smsProvider.sendCode(phone, code);
+    // 在redis存验证码，sms:code:${phone}为123456
     await this.redis.set(
       AUTH_CONSTANTS.REDIS_KEYS.smsCode(phone),
       code,
       'EX',
       AUTH_CONSTANTS.SMS_CODE_TTL_SECONDS,
     );
+    // 在redis存冷却标记sms:cooldown:${phone}为1
     await this.redis.set(cooldownKey, '1', 'EX', AUTH_CONSTANTS.SMS_COOLDOWN_SECONDS);
   }
 
@@ -77,22 +82,25 @@ export class AuthService {
     }
 
     const codeKey = AUTH_CONSTANTS.REDIS_KEYS.smsCode(phone);
+    // sms:code:${phone}，取出对应的验证码
     const savedCode = await this.redis.get(codeKey);
     if (!savedCode || savedCode !== code) {
       throw new BadRequestException('验证码错误或已过期');
     }
+    // 在redis删除这个验证码，但是没有删冷却标记
     await this.redis.del(codeKey);
-
+    // 通过唯一键查
     const existing = await this.prisma.client.user.findUnique({ where: { phone } });
     if (existing) {
       throw new BadRequestException('该手机号已注册');
     }
-
+    // 把密码哈希加盐
     const passwordHash = await bcrypt.hash(password, 10);
+    // 把数据新增到数据库
     const user = await this.prisma.client.user.create({
       data: { phone, password: passwordHash, nickname },
     });
-
+    // 签发双token，并返回
     return this.issueTokens(user.id, phone);
   }
 
@@ -188,7 +196,7 @@ export class AuthService {
         expiresIn: AUTH_CONSTANTS.REFRESH_TOKEN_EXPIRES_IN,
       },
     );
-
+    // 把refreshToken的哈希值放到数据库里
     await this.prisma.client.user.update({
       where: { id: userId },
       data: { refreshTokenHash: this.hashToken(refreshToken) },
