@@ -31,7 +31,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
     @Inject(REDIS_CLIENT) private readonly redis: Redis,
     @Inject(SMS_PROVIDER) private readonly smsProvider: SMSProvider,
-  ) { }
+  ) {}
 
   /** 发送注册验证码：60 秒冷却，Redis 存 5 分钟 */
   async sendCode(dto: SendCodeDto): Promise<void> {

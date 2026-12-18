@@ -1,0 +1,53 @@
+# Render Blueprint：仓库推送到 GitHub 后，在 Render 控制台 → Blueprints → New Blueprint
+# 连接仓库即可一键创建以下全部服务（免费档，$0/月）。
+#
+# 部署架构：
+#   浏览器 → constratra（Static Site，前端 dist）
+#               │ /api/* 反代（同域，规避 CORS，前端 baseURL '/api' 零改动）
+#               ▼
+#         constratra-api（NestJS Web Service，免费档：15 分钟无流量休眠、冷启动约 40-60s）
+#               │                        │
+#         Neon 免费 PostgreSQL     Upstash 免费 Redis
+#         （DATABASE_URL 控制台填）（REDIS_URL 控制台填，均为外部服务，Render 免费库 30 天会删）
+services:
+  # ── 后端 API ─────────────────────────────────────────────────────────
+  - type: web
+    name: constratra-api
+    runtime: node
+    plan: free
+    # 不设 rootDir：pnpm workspace 的依赖安装在仓库根，所有命令从根目录执行
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @constratra/shared build && pnpm --filter @constratra/api build
+    # 每次启动先应用数据库迁移（幂等：无 pending migration 时 1-2 秒内跳过），再起服务。
+    # 必须 cd apps/api：prisma.config.ts 的 schema/migrations 路径与 dist 输出都相对该目录。
+    startCommand: cd apps/api && pnpm exec prisma migrate deploy && node dist/main.js
+    # 健康探针：全局前缀 /api，根路径 404，必须指向 /api/health（HealthController 提供）
+    healthCheckPath: /api/health
+    envVars:
+      # 外部数据库/缓存连接串：创建服务后到 Render 控制台 → 服务 → Environment 里填
+      - key: DATABASE_URL
+        sync: false # Neon 连接串（postgresql://...；用直连串，勿用 pgbouncer pooler 串跑迁移）
+      - key: REDIS_URL
+        sync: false # Upstash 连接串（redis://default:...@...:port）
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      # PORT 由 Render 自动注入（main.ts 已用 process.env.PORT ?? 3000），无需配置
+
+  # ── 前端静态站 ───────────────────────────────────────────────────────
+  - type: web
+    name: constratra
+    runtime: static
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @constratra/shared build && pnpm --filter @constratra/web build
+    staticPublishPath: apps/web/dist
+    # 路由规则按序匹配；发布目录中真实存在的文件（logo.svg、/assets/*）优先于 rewrite
+    routes:
+      # /api/* 反代到后端服务：同域访问，前端 axios baseURL '/api' 无需改动、无 CORS
+      - type: rewrite
+        source: /api/*
+        destination: https://constratra-api.onrender.com/api/*
+      # SPA fallback：磁盘上不存在的路径（如 /orders/xxx 深层路由）回 index.html 交给前端路由
+      - type: rewrite
+        source: /*
+        destination: /index.html
