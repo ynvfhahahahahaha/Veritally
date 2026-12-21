@@ -39,6 +39,15 @@ export class OrdersController {
     return this.ordersService.list(user.userId, query);
   }
 
+  // 注意：stats 路由必须声明在 @Get(':id') 之前，否则 'stats' 会被 :id 动态参数匹配走
+  @Get('stats')
+  @ApiOperation({
+    summary: '总览统计（进行中数/本月新签数/待收款总额/已结清金额）',
+  })
+  stats(@CurrentUser() user: JwtUser) {
+    return this.ordersService.stats(user.userId);
+  }
+
   @Post()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '新建商单（状态固定为洽谈）' })

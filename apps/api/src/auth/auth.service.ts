@@ -66,7 +66,6 @@ export class AuthService {
   /** 注册：验证码比对（一次性）→ 查重 → bcrypt 入库 → 签发双 token */
   async register(dto: RegisterDto): Promise<AuthTokens> {
     const { phone, code, password, nickname } = dto;
-    console.log('【register收到dto】', dto);
     // 防御：必填项空值直接拦截，避免 undefined 进入 Redis key / Prisma
     if (!phone) {
       throw new BadRequestException('手机号不能为空');

@@ -5,10 +5,12 @@
  * 2. 交付截止标红——已逾期（红）/ 3 天内临近截止（橙），仅对「未发布且未取消」的商单生效；
  *    发布后说明已履约，不再提醒（这是评审拍板替代「档期冲突弹窗」的方案）
  * 3. 排他冲突预警——保存商单后，与「开启排他且排他区间重叠」的已有商单做时间匹配，
- *    只列清单不做品类/AI 判断，是否竞品冲突由博主人工判断
+ *    只列清单不做品类/AI 判断，是否竞品冲突由博主人工判断；
+ *    已失效的排他不提示（验收/回款/取消或排他结束日已过，口径见 utils/exclusive.ts），
+ *    但日历上仍保留灰色弱化的色条记录
  * 4. 新建商单保存成功后自动跳转商单详情页（产品规则：新增只填基础信息）
  */
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import dayjs from 'dayjs';
@@ -26,10 +28,10 @@ import {
   PriceType,
   SettlementStatus,
 } from '@constratra/shared';
-import type { OrderItem, OrderListParams } from '@/api/orders';
+import type { OrderItem, OrderListParams, OrderStats } from '@/api/orders';
 import { orderApi } from '@/api/orders';
 import OrderFormDialog from '@/components/orders/OrderFormDialog.vue';
-import { findExclusiveConflicts } from '@/utils/exclusive';
+import { findExclusiveConflicts, isExclusiveExpired } from '@/utils/exclusive';
 import { CANCELED_COLOR, getOrderColor } from '@/utils/order-color';
 import type { OrderColor } from '@/utils/order-color';
 import { getNextLabel, getNextStatus } from '@/utils/order-status';
@@ -50,17 +52,136 @@ const editingOrder = ref<OrderItem | null>(null);
 /** el-calendar 当前展示的月份（v-model 双向绑定） */
 const calendarDate = ref(new Date());
 
+/* ---------- 总览统计卡（页面顶部四卡；全局数据，不受筛选条件影响） ---------- */
+
+/**
+ * 统计卡展示值（count-up 动画的当前帧数值）：
+ * 数量类为整数，金额类为数字（展示时再格式化成千分位 + 两位小数）。
+ * 与后端 OrderStats 对应：inProgress / monthNew 是笔数，pendingAmount / settledAmount 是金额。
+ */
+const displayStats = reactive({
+  inProgress: 0,
+  monthNew: 0,
+  pendingAmount: 0,
+  settledAmount: 0,
+});
+
+/** 「本月新签（2026年12月）」标签里的月份：按当前系统月份动态生成，不写死 */
+const monthLabel = dayjs().format('YYYY年M月');
+
+/** 是否开启了系统「减少动态效果」：开启时跳过 count-up 直接显示终值 */
+const reducedMotion =
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** count-up 的 rAF 句柄：新一次动画开始前取消旧的，避免两个动画同时写同一批数值 */
+let statsRaf = 0;
+
+/** 数值滚动动画（一次性，~500ms，ease-out cubic）：从当前展示值过渡到目标值 */
+function animateStats(next: OrderStats): void {
+  const targets = {
+    inProgress: next.inProgress,
+    monthNew: next.monthNew,
+    pendingAmount: Number(next.pendingAmount),
+    settledAmount: Number(next.settledAmount),
+  };
+  cancelAnimationFrame(statsRaf);
+  if (reducedMotion) {
+    Object.assign(displayStats, targets);
+    return;
+  }
+  const start = { ...displayStats };
+  const duration = 500;
+  const startAt = performance.now();
+  const tick = (now: number): void => {
+    const progress = Math.min((now - startAt) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    displayStats.inProgress = Math.round(
+      start.inProgress + (targets.inProgress - start.inProgress) * eased,
+    );
+    displayStats.monthNew = Math.round(start.monthNew + (targets.monthNew - start.monthNew) * eased);
+    displayStats.pendingAmount =
+      start.pendingAmount + (targets.pendingAmount - start.pendingAmount) * eased;
+    displayStats.settledAmount =
+      start.settledAmount + (targets.settledAmount - start.settledAmount) * eased;
+    if (progress < 1) statsRaf = requestAnimationFrame(tick);
+  };
+  statsRaf = requestAnimationFrame(tick);
+}
+
+/** 上一次统计值：用于比对哪些字段发生变化（只让真正变化的数值弹跳） */
+let lastStats: OrderStats | null = null;
+
+/**
+ * 数值弹跳触发计数（按字段）：作为 .overview-value 的 :key，
+ * key 变化会让元素重挂载从而重播 CSS value-pop 动画（不改 DOM 结构的通用技巧）。
+ */
+const statsTick = reactive({
+  inProgress: 0,
+  monthNew: 0,
+  pendingAmount: 0,
+  settledAmount: 0,
+});
+
+/** 拉取总览统计：失败不弹错（不打断列表主流程），统计卡保持旧值 */
+async function fetchStats(): Promise<void> {
+  try {
+    const next = await orderApi.stats();
+    // 与上一次比对，只让变化字段触发数值弹跳（首次加载不弹，入场动画已覆盖）
+    if (lastStats) {
+      if (next.inProgress !== lastStats.inProgress) statsTick.inProgress += 1;
+      if (next.monthNew !== lastStats.monthNew) statsTick.monthNew += 1;
+      if (next.pendingAmount !== lastStats.pendingAmount) statsTick.pendingAmount += 1;
+      if (next.settledAmount !== lastStats.settledAmount) statsTick.settledAmount += 1;
+    }
+    lastStats = next;
+    animateStats(next);
+  } catch {
+    // 统计接口失败静默处理：列表主流程的报错由 fetchOrders 负责提示
+  }
+}
+
+/**
+ * 统计卡指针跟随交互：仅左右 3D 倾斜（高光已整体去掉）。
+ * 把指针水平位置归一化成 --tilt-x（rotateY 角度），动画全部由样式层消费：
+ * - --tilt-x：rotateY 角度（±8°，卡片水平中心 = 0°；无上下 rotateX 倾斜）
+ */
+function handleCardPointer(event: PointerEvent): void {
+  if (reducedMotion) return;
+  const card = event.currentTarget as HTMLElement;
+  const rect = card.getBoundingClientRect();
+  const nx = (event.clientX - rect.left) / rect.width - 0.5; // 水平归一化 [-0.5, 0.5]
+  card.style.setProperty('--tilt-x', `${(nx * 16).toFixed(2)}deg`);
+}
+
+/** 指针离开卡片：倾斜角度归零（transform 过渡负责平滑回正） */
+function handleCardLeave(event: PointerEvent): void {
+  const card = event.currentTarget as HTMLElement;
+  card.style.setProperty('--tilt-x', '0deg');
+}
+
+/** 金额统计展示：千分位 + 两位小数（如 ¥12,345.60） */
+function formatStatMoney(value: number): string {
+  return `¥${value.toLocaleString('zh-CN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+onUnmounted(() => cancelAnimationFrame(statsRaf));
+
 /* ---------- 筛选栏（列表/日历共用同一套筛选条件与数据源） ---------- */
 
 /** 筛选表单状态：全部可空，空值 = 不筛 */
 interface FilterState {
-  orderNo: string;
-  bloggerName: string;
+  /** 品牌/商单/单号合一关键词（后端 OR 模糊匹配 brandName / name / orderNo） */
+  keyword: string;
   platforms: OrderPlatform[];
   statuses: OrderStatus[];
   settlementStatuses: SettlementStatus[];
-  amountMin: number | null;
-  amountMax: number | null;
+  /** 报价区间用普通文本输入（与新建弹窗的「约定报价」同款 el-input），提交时校验格式 */
+  amountMin: string;
+  amountMax: string;
   /** 日期范围用 value-format="YYYY-MM-DD"，值为 [开始, 结束] */
   createdAtRange: [string, string] | null;
   deadlineRange: [string, string] | null;
@@ -75,13 +196,12 @@ interface FilterState {
 /** 默认筛选值工厂：重置时用新对象整体覆盖 */
 function createDefaultFilters(): FilterState {
   return {
-    orderNo: '',
-    bloggerName: '',
+    keyword: '',
     platforms: [],
     statuses: [],
     settlementStatuses: [],
-    amountMin: null,
-    amountMax: null,
+    amountMin: '',
+    amountMax: '',
     createdAtRange: null,
     deadlineRange: null,
     contentForms: [],
@@ -103,15 +223,16 @@ const pagination = reactive({ page: 1, pageSize: 10, total: 0 });
 /** 把筛选表单翻译成接口查询参数；日期按东八区整天转 UTC ISO（与商单表单的日期约定一致） */
 function buildParams(): OrderListParams {
   const params: OrderListParams = {};
-  const orderNo = filters.orderNo.trim();
-  const bloggerName = filters.bloggerName.trim();
-  if (orderNo) params.orderNo = orderNo;
-  if (bloggerName) params.bloggerName = bloggerName;
+  const keyword = filters.keyword.trim();
+  if (keyword) params.keyword = keyword;
   if (filters.platforms.length > 0) params.platforms = filters.platforms;
   if (filters.statuses.length > 0) params.statuses = filters.statuses;
   if (filters.settlementStatuses.length > 0) params.settlementStatuses = filters.settlementStatuses;
-  if (filters.amountMin !== null) params.amountMin = String(filters.amountMin);
-  if (filters.amountMax !== null) params.amountMax = String(filters.amountMax);
+  // 金额格式与后端 DTO 校验一致（正整数最多 8 位、小数最多 2 位）：不合法输入不发送，避免 400
+  const amountMin = filters.amountMin.trim();
+  const amountMax = filters.amountMax.trim();
+  if (/^\d{1,8}(\.\d{1,2})?$/.test(amountMin)) params.amountMin = amountMin;
+  if (/^\d{1,8}(\.\d{1,2})?$/.test(amountMax)) params.amountMax = amountMax;
   if (filters.createdAtRange) {
     params.createdAtStart = dayjs(filters.createdAtRange[0]).startOf('day').toISOString();
     params.createdAtEnd = dayjs(filters.createdAtRange[1]).endOf('day').toISOString();
@@ -236,7 +357,11 @@ function onPageChange(): void {
   void fetchOrders();
 }
 
-onMounted(fetchOrders);
+// 挂载时并行拉取列表与总览统计（统计不受筛选影响，只在数据变更后单独刷新）
+onMounted(() => {
+  void fetchOrders();
+  void fetchStats();
+});
 
 // 切换列表/日历时同步 URL（replace 不产生历史，浏览器返回不会在视图间来回跳）
 watch(viewMode, (mode) => {
@@ -309,38 +434,53 @@ async function warnExclusiveConflicts(saved: OrderItem): Promise<void> {
   );
 }
 
-/** 弹窗保存回调：刷新列表 → 排他预警 → 新建的商单自动跳详情页 */
+/** 弹窗保存回调：刷新列表 → 刷新总览统计 → 排他预警 → 新建的商单自动跳详情页 */
 async function onSaved(saved: OrderItem, isEdit: boolean): Promise<void> {
   await fetchOrders();
+  void fetchStats();
   void warnExclusiveConflicts(saved);
   if (!isEdit) {
     void router.push({ name: 'order-detail', params: { id: saved.id } });
   }
 }
 
+/** 回款确认弹窗里的实收金额校验：与后端 DTO 保持同一正则（整数最多 8 位、小数最多 2 位） */
+const RECEIVED_AMOUNT_PATTERN = /^\d{1,8}(\.\d{1,2})?$/;
+
 /**
  * 列表页快捷流转：与详情页同一状态机（utils/order-status.ts）。
- * 回款不可逆需确认框；其余单步（接单/审稿/发布/验收）直接执行。
+ * 流转到回款(PAID_OFF)时弹输入框填「实收金额」（默认带出约定报价，可修改；必填且校验格式），
+ * 后端会同时把 settlementStatus 置为「已结清」；其余单步（接单/审稿/发布/验收）直接执行。
  * 置换单验收即终态、取消/回款为终态 → 不渲染按钮（模板 v-if getNextStatus）。
  */
 async function handleAdvance(order: OrderItem): Promise<void> {
   const next = getNextStatus(order.status, order.orderType);
   if (!next) return;
+  let receivedAmount: string | undefined;
   if (next === OrderStatus.PAID_OFF) {
     try {
-      await ElMessageBox.confirm('回款后商单完结，确定已收到款项？', '回款确认', {
-        confirmButtonText: '确定回款',
-        cancelButtonText: '再等等',
-        type: 'warning',
-      });
+      const { value } = await ElMessageBox.prompt(
+        '回款后商单完结，结算状态将自动置为「已结清」。请输入实收金额：',
+        '回款确认',
+        {
+          confirmButtonText: '确定回款',
+          cancelButtonText: '再等等',
+          inputValue: order.amount ?? '',
+          inputPlaceholder: '实收金额',
+          inputPattern: RECEIVED_AMOUNT_PATTERN,
+          inputErrorMessage: '金额格式不正确（整数最多 8 位，小数最多 2 位）',
+        },
+      );
+      receivedAmount = String(value).trim();
     } catch {
       return;
     }
   }
   try {
-    await orderApi.updateStatus(order.id, next);
+    await orderApi.updateStatus(order.id, next, receivedAmount);
     ElMessage.success(`已流转到「${ORDER_STATUS_LABELS[next]}」`);
     await fetchOrders();
+    void fetchStats();
   } catch (error) {
     ElMessage.error((error as Error).message);
   }
@@ -349,7 +489,7 @@ async function handleAdvance(order: OrderItem): Promise<void> {
 async function handleDelete(order: OrderItem): Promise<void> {
   try {
     await ElMessageBox.confirm(
-      `确定删除商单「${order.brandName}」？样品与作品绑定将一并删除，不可恢复。`,
+      `确定删除商单「${order.brandName}」？删除后不再在列表与统计中显示（软删除，数据保留，可联系恢复）。`,
       '删除确认',
       { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning' },
     );
@@ -364,6 +504,7 @@ async function handleDelete(order: OrderItem): Promise<void> {
       pagination.page -= 1;
     }
     await fetchOrders();
+    void fetchStats();
   } catch (error) {
     ElMessage.error((error as Error).message);
   }
@@ -440,8 +581,10 @@ function hiddenSegmentCount(day: string): number {
   return list ? list.length - MAX_CALENDAR_SEGMENTS : 0;
 }
 
-/** 商单色：取消的商单统一灰色（历史排期弱化），其余按 id 哈希取调色板 */
+/** 商单色：失效排他（验收/回款/取消/排他结束日已过）与取消商单统一灰色弱化，其余按 id 哈希取调色板 */
 function segmentColor(order: OrderItem): OrderColor {
+  // 排他已失效（验收/回款/取消或排他结束日已过）→ 统一灰色弱化：历史记录保留但不抢眼
+  if (isExclusiveExpired(order)) return CANCELED_COLOR;
   return order.status === OrderStatus.CANCELED ? CANCELED_COLOR : getOrderColor(order.id);
 }
 
@@ -455,134 +598,170 @@ function segmentTitle(order: OrderItem): string {
 </script>
 
 <template>
+  <!-- 总览统计卡：4 个白色小卡（进行中/本月新签/待收款总额/已结清金额）。
+       数据来自 GET /orders/stats（全局口径，不受筛选条件影响）。
+       动效（用户定稿）：错峰果冻回弹入场 + 指针左右 3D 倾斜跟随 + 数值卡 count-up + 数据变化数值弹跳 + 色点呼吸 -->
+  <div class="overview-panel">
+    <div
+      class="overview-card"
+      style="--dot-color: #17b890; --stagger: 0ms"
+      @pointermove="handleCardPointer"
+      @pointerleave="handleCardLeave"
+    >
+      <span class="overview-label">
+        <i class="overview-dot"></i>
+        进行中
+      </span>
+      <span :key="statsTick.inProgress" class="overview-value">
+        {{ displayStats.inProgress }}
+        <span class="overview-unit">笔</span>
+      </span>
+    </div>
+    <div
+      class="overview-card"
+      style="--dot-color: #10b981; --stagger: 60ms"
+      @pointermove="handleCardPointer"
+      @pointerleave="handleCardLeave"
+    >
+      <span class="overview-label">
+        <i class="overview-dot"></i>
+        本月新签（{{ monthLabel }}）
+      </span>
+      <span :key="statsTick.monthNew" class="overview-value">
+        {{ displayStats.monthNew }}
+        <span class="overview-unit">笔</span>
+      </span>
+    </div>
+    <div
+      class="overview-card"
+      style="--dot-color: #f59e0b; --stagger: 120ms"
+      @pointermove="handleCardPointer"
+      @pointerleave="handleCardLeave"
+    >
+      <span class="overview-label">
+        <i class="overview-dot"></i>
+        待收款总额
+      </span>
+      <span :key="statsTick.pendingAmount" class="overview-value">
+        {{ formatStatMoney(displayStats.pendingAmount) }}
+      </span>
+    </div>
+    <div
+      class="overview-card"
+      style="--dot-color: #0ea5a0; --stagger: 180ms"
+      @pointermove="handleCardPointer"
+      @pointerleave="handleCardLeave"
+    >
+      <span class="overview-label">
+        <i class="overview-dot"></i>
+        已结清金额
+      </span>
+      <span :key="statsTick.settledAmount" class="overview-value">
+        {{ formatStatMoney(displayStats.settledAmount) }}
+      </span>
+    </div>
+  </div>
+
   <!-- 筛选卡片：独立于表格卡片，列表/日历共用同一套条件。
-       排版：两行 + 字段分组（组间竖线分隔）；报价区间与时间字段在第二行，按钮右对齐；
-       进阶字段收进「更多筛选」折叠面板（第三行，虚线上缘分隔）。 -->
+       排版：一行 4 等分自适应网格，label 在上、控件在下（宽 100%）；
+       进阶字段收进「更多筛选」折叠面板；操作按钮（更多筛选/重置/查询/新建）独立一行。 -->
   <el-card shadow="never" class="page-card filter-card">
     <div class="filter-bar">
-      <!-- 第一行：标识字段 │ 业务枚举 -->
-      <div class="filter-row">
-        <div class="filter-group">
-          <div class="filter-item">
-            <span class="filter-label">单号</span>
-            <el-input v-model="filters.orderNo" placeholder="模糊搜索" clearable class="filter-input"
+      <!-- 主筛选：7 项 × 4 列网络；窄屏自动降列数 -->
+      <div class="filter-grid">
+        <div class="filter-cell">
+          <span class="filter-label">品牌 / 商单</span>
+          <el-input v-model="filters.keyword" placeholder="品牌名 / 商单名 / 单号模糊搜索" clearable
+            class="filter-control" @keyup.enter="fetchOrders" />
+        </div>
+        <div class="filter-cell">
+          <span class="filter-label">平台</span>
+          <el-select v-model="filters.platforms" multiple collapse-tags class="filter-control" placeholder="全部">
+            <el-option v-for="opt in platformOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
+          </el-select>
+        </div>
+        <div class="filter-cell">
+          <span class="filter-label">商单状态</span>
+          <el-select v-model="filters.statuses" multiple collapse-tags class="filter-control" placeholder="全部">
+            <el-option v-for="opt in statusOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
+          </el-select>
+        </div>
+        <div class="filter-cell">
+          <span class="filter-label">结算状态</span>
+          <el-select v-model="filters.settlementStatuses" multiple collapse-tags class="filter-control"
+            placeholder="全部">
+            <el-option v-for="opt in settlementOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
+          </el-select>
+        </div>
+        <div class="filter-cell">
+          <span class="filter-label">报价区间</span>
+          <div class="filter-range-pair">
+            <el-input v-model="filters.amountMin" placeholder="最低" class="filter-number"
               @keyup.enter="fetchOrders" />
-          </div>
-          <div class="filter-item">
-            <span class="filter-label">接单博主</span>
-            <el-input v-model="filters.bloggerName" placeholder="模糊搜索" clearable class="filter-input"
+            <span class="filter-sep">—</span>
+            <el-input v-model="filters.amountMax" placeholder="最高" class="filter-number"
               @keyup.enter="fetchOrders" />
           </div>
         </div>
-        <div class="filter-group">
-          <div class="filter-item">
-            <span class="filter-label">平台</span>
-            <el-select v-model="filters.platforms" multiple collapse-tags class="filter-select" placeholder="全部">
-              <el-option v-for="opt in platformOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
+        <div class="filter-cell">
+          <span class="filter-label">创建时间</span>
+          <el-date-picker v-model="filters.createdAtRange" type="daterange" value-format="YYYY-MM-DD"
+            start-placeholder="开始" end-placeholder="结束" class="filter-control" />
+        </div>
+        <div class="filter-cell">
+          <span class="filter-label">交付截止</span>
+          <el-date-picker v-model="filters.deadlineRange" type="daterange" value-format="YYYY-MM-DD"
+            start-placeholder="开始" end-placeholder="结束" class="filter-control" />
+        </div>
+      </div>
+
+      <!-- 进阶筛选折叠面板 -->
+      <div v-show="filterExpanded" class="filter-extra">
+        <div class="filter-grid">
+          <div class="filter-cell">
+            <span class="filter-label">内容形式</span>
+            <el-select v-model="filters.contentForms" multiple collapse-tags class="filter-control" placeholder="全部">
+              <el-option v-for="opt in contentFormOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
             </el-select>
           </div>
-          <div class="filter-item">
-            <span class="filter-label">商单状态</span>
-            <el-select v-model="filters.statuses" multiple collapse-tags class="filter-select" placeholder="全部">
-              <el-option v-for="opt in statusOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
+          <div class="filter-cell">
+            <span class="filter-label">合作模式</span>
+            <el-select v-model="filters.orderTypes" multiple collapse-tags class="filter-control" placeholder="全部">
+              <el-option v-for="opt in typeOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
             </el-select>
           </div>
-          <div class="filter-item">
-            <span class="filter-label">结算状态</span>
-            <el-select v-model="filters.settlementStatuses" multiple collapse-tags class="filter-select"
-              placeholder="全部">
-              <el-option v-for="opt in settlementOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
+          <div class="filter-cell">
+            <span class="filter-label">报价类型</span>
+            <el-select v-model="filters.priceTypes" multiple collapse-tags class="filter-control" placeholder="全部">
+              <el-option v-for="opt in priceTypeOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
+            </el-select>
+          </div>
+          <div class="filter-cell">
+            <span class="filter-label">标签</span>
+            <el-select v-model="filters.tags" multiple collapse-tags class="filter-control" placeholder="全部">
+              <el-option v-for="tag in allTags" :key="tag" :label="tag" :value="tag" />
+            </el-select>
+          </div>
+          <div class="filter-cell">
+            <span class="filter-label">是否延期</span>
+            <el-select v-model="filters.isOverdue" clearable class="filter-control" placeholder="全部">
+              <el-option label="是" value="yes" />
+              <el-option label="否" value="no" />
             </el-select>
           </div>
         </div>
       </div>
 
-      <!-- 第二行：报价区间 │ 时间范围 + 操作按钮（右对齐） -->
-      <div class="filter-row">
-        <div class="filter-group">
-          <div class="filter-item">
-            <span class="filter-label">报价</span>
-            <el-input-number v-model="filters.amountMin" :min="0" :max="99999999" :precision="2" :controls="false"
-              placeholder="最低" class="filter-number" />
-            <span class="filter-sep">—</span>
-            <el-input-number v-model="filters.amountMax" :min="0" :max="99999999" :precision="2" :controls="false"
-              placeholder="最高" class="filter-number" />
-          </div>
-        </div>
-        <div class="filter-group">
-          <div class="filter-item">
-            <span class="filter-label">创建时间</span>
-            <el-date-picker v-model="filters.createdAtRange" type="daterange" value-format="YYYY-MM-DD"
-              start-placeholder="开始" end-placeholder="结束" class="filter-range" />
-          </div>
-          <div class="filter-item">
-            <span class="filter-label">交付截止</span>
-            <el-date-picker v-model="filters.deadlineRange" type="daterange" value-format="YYYY-MM-DD"
-              start-placeholder="开始" end-placeholder="结束" class="filter-range" />
-          </div>
-        </div>
-        <div class="filter-actions">
-          <el-button link type="primary" class="filter-more" @click="filterExpanded = !filterExpanded">
-            {{ filterExpanded ? '收起筛选' : '更多筛选' }}
-            <span class="filter-caret" :class="{ expanded: filterExpanded }"></span>
-          </el-button>
+      <!-- 操作按钮独立一行：左 = 更多筛选（link），右 = 重置 / 查询 / 新建商单 -->
+      <div class="filter-actions">
+        <el-button link type="primary" class="filter-more" @click="filterExpanded = !filterExpanded">
+          {{ filterExpanded ? '收起筛选' : '更多筛选' }}
+          <span class="filter-caret" :class="{ expanded: filterExpanded }"></span>
+        </el-button>
+        <div class="filter-actions-right">
           <el-button @click="resetFilters">重置</el-button>
           <el-button type="primary" @click="search">查询</el-button>
-        </div>
-      </div>
-
-      <!-- 进阶筛选折叠面板：审核/样品状态后端字段未就绪，先禁用占位（二期接入） -->
-      <div v-show="filterExpanded" class="filter-extra">
-        <div class="filter-row">
-          <div class="filter-group">
-            <div class="filter-item">
-              <span class="filter-label">内容形式</span>
-              <el-select v-model="filters.contentForms" multiple collapse-tags class="filter-select"
-                placeholder="全部">
-                <el-option v-for="opt in contentFormOptions" :key="opt.value" :label="opt.label"
-                  :value="opt.value" />
-              </el-select>
-            </div>
-            <div class="filter-item">
-              <span class="filter-label">合作模式</span>
-              <el-select v-model="filters.orderTypes" multiple collapse-tags class="filter-select" placeholder="全部">
-                <el-option v-for="opt in typeOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
-              </el-select>
-            </div>
-            <div class="filter-item">
-              <span class="filter-label">报价类型</span>
-              <el-select v-model="filters.priceTypes" multiple collapse-tags class="filter-select" placeholder="全部">
-                <el-option v-for="opt in priceTypeOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
-              </el-select>
-            </div>
-            <div class="filter-item">
-              <span class="filter-label">审核状态</span>
-              <el-tooltip content="稿件审核状态字段二期接入" placement="top">
-                <el-select disabled class="filter-select" placeholder="二期开放" />
-              </el-tooltip>
-            </div>
-          </div>
-          <div class="filter-group">
-            <div class="filter-item">
-              <span class="filter-label">样品状态</span>
-              <el-tooltip content="样品状态随样品模块二期接入" placement="top">
-                <el-select disabled class="filter-select" placeholder="二期开放" />
-              </el-tooltip>
-            </div>
-            <div class="filter-item">
-              <span class="filter-label">标签</span>
-              <el-select v-model="filters.tags" multiple collapse-tags class="filter-select" placeholder="全部">
-                <el-option v-for="tag in allTags" :key="tag" :label="tag" :value="tag" />
-              </el-select>
-            </div>
-            <div class="filter-item">
-              <span class="filter-label">是否延期</span>
-              <el-select v-model="filters.isOverdue" clearable class="filter-select-short" placeholder="全部">
-                <el-option label="是" value="yes" />
-                <el-option label="否" value="no" />
-              </el-select>
-            </div>
-          </div>
+          <el-button type="primary" @click="openCreate">新建商单</el-button>
         </div>
       </div>
     </div>
@@ -598,21 +777,28 @@ function segmentTitle(order: OrderItem): string {
             <el-radio-button value="list">列表</el-radio-button>
             <el-radio-button value="calendar">日历</el-radio-button>
           </el-radio-group>
-          <el-button type="primary" @click="openCreate">新建商单</el-button>
         </div>
       </div>
     </template>
 
     <el-table v-if="viewMode === 'list'" :data="orders">
-      <el-table-column label="商单单号" width="150" show-overflow-tooltip>
+      <!-- 品牌方 + 商单名合并为一列：上下两行堆叠（品牌方在上加粗加深，商单名在下次级样式，空则不显示）。
+           列收窄到 min-width 130，超长单行省略（CSS ellipsis），鼠标悬停用 el-tooltip 显示完整文字 -->
+      <el-table-column label="品牌方 / 商单名" min-width="130">
         <template #default="{ row }">
-          {{ (row as OrderItem).orderNo || '—' }}
-        </template>
-      </el-table-column>
-      <el-table-column prop="brandName" label="品牌方" min-width="140" show-overflow-tooltip />
-      <el-table-column label="接单博主" width="110" show-overflow-tooltip>
-        <template #default="{ row }">
-          {{ (row as OrderItem).bloggerName || '—' }}
+          <div class="brand-stack">
+            <el-tooltip :content="(row as OrderItem).brandName" placement="top" :show-after="200">
+              <span class="brand-cell">{{ (row as OrderItem).brandName }}</span>
+            </el-tooltip>
+            <el-tooltip
+              v-if="(row as OrderItem).name"
+              :content="(row as OrderItem).name ?? ''"
+              placement="top"
+              :show-after="200"
+            >
+              <span class="order-name-cell">{{ (row as OrderItem).name }}</span>
+            </el-tooltip>
+          </div>
         </template>
       </el-table-column>
       <el-table-column label="类型" width="120">
@@ -624,13 +810,9 @@ function segmentTitle(order: OrderItem): string {
       </el-table-column>
       <el-table-column label="平台" width="160">
         <template #default="{ row }">
-          <el-tag
-            v-for="platform in row.platform"
-            :key="platform"
-            class="platform-tag"
-            type="info"
-            size="small"
-          >
+          <!-- 平台标签按平台主题色着色：类名 platform-tag--<平台枚举小写>，配色见 scoped 样式 -->
+          <el-tag v-for="platform in row.platform" :key="platform" class="platform-tag"
+            :class="`platform-tag--${String(platform).toLowerCase()}`" size="small">
             {{ ORDER_PLATFORM_LABELS[platform as keyof typeof ORDER_PLATFORM_LABELS] }}
           </el-tag>
         </template>
@@ -651,7 +833,8 @@ function segmentTitle(order: OrderItem): string {
       </el-table-column>
       <el-table-column label="内容形式" width="90">
         <template #default="{ row }">
-          {{ (row as OrderItem).contentForm ? CONTENT_FORM_LABELS[(row as OrderItem).contentForm as ContentForm] : '—' }}
+          {{ (row as OrderItem).contentForm ? CONTENT_FORM_LABELS[(row as OrderItem).contentForm as ContentForm] : '—'
+          }}
         </template>
       </el-table-column>
       <el-table-column label="约定报价" width="120">
@@ -660,22 +843,20 @@ function segmentTitle(order: OrderItem): string {
           {{ (row as OrderItem).orderType === OrderType.EXCHANGE ? '—' : formatMoney((row as OrderItem).amount) }}
         </template>
       </el-table-column>
+      <el-table-column label="实收金额" width="120">
+        <template #default="{ row }">
+          <!-- 实收金额仅确认回款时写入，未回款为 null，formatMoney 统一显示「—」 -->
+          {{ formatMoney((row as OrderItem).receivedAmount) }}
+        </template>
+      </el-table-column>
       <el-table-column prop="deliveryDeadline" label="交付截止" width="170" sortable>
         <template #default="{ row }">
           <span class="deadline-cell">
             {{ formatDay((row as OrderItem).deliveryDeadline) }}
-            <el-tag
-              v-if="deadlineWarn(row as OrderItem) === 'overdue'"
-              type="danger"
-              size="small"
-            >
+            <el-tag v-if="deadlineWarn(row as OrderItem) === 'overdue'" type="danger" size="small">
               已逾期
             </el-tag>
-            <el-tag
-              v-else-if="deadlineWarn(row as OrderItem) === 'soon'"
-              type="warning"
-              size="small"
-            >
+            <el-tag v-else-if="deadlineWarn(row as OrderItem) === 'soon'" type="warning" size="small">
               临近截止
             </el-tag>
           </span>
@@ -683,18 +864,14 @@ function segmentTitle(order: OrderItem): string {
       </el-table-column>
       <el-table-column label="对接人" width="130" show-overflow-tooltip>
         <template #default="{ row }">
-          {{ (row as OrderItem).contactName || (row as OrderItem).contactWechat || '—' }}
+          {{ (row as OrderItem).contact || '—' }}
         </template>
       </el-table-column>
       <el-table-column label="操作" width="270" fixed="right">
         <template #default="{ row }">
           <!-- 快捷流转按钮：按状态显示「接单/审稿/发布/验收/回款」，终态不显示 -->
-          <el-button
-            v-if="getNextStatus((row as OrderItem).status, (row as OrderItem).orderType)"
-            link
-            type="primary"
-            @click="handleAdvance(row as OrderItem)"
-          >
+          <el-button v-if="getNextStatus((row as OrderItem).status, (row as OrderItem).orderType)" link type="primary"
+            @click="handleAdvance(row as OrderItem)">
             {{ getNextLabel((row as OrderItem).status, (row as OrderItem).orderType) }}
           </el-button>
           <el-button link @click="goDetail((row as OrderItem).id)">
@@ -712,15 +889,9 @@ function segmentTitle(order: OrderItem): string {
 
     <!-- 列表分页：日历视图不分页（全量色条），故仅列表视图渲染 -->
     <div v-if="viewMode === 'list'" class="table-pagination">
-      <el-pagination
-        v-model:current-page="pagination.page"
-        v-model:page-size="pagination.pageSize"
-        :total="pagination.total"
-        :page-sizes="[10, 20, 50]"
-        layout="total, sizes, prev, pager, next, jumper"
-        background
-        @change="onPageChange"
-      />
+      <el-pagination v-model:current-page="pagination.page" v-model:page-size="pagination.pageSize"
+        :total="pagination.total" :page-sizes="[10, 20, 50]" layout="total, sizes, prev, pager, next, jumper" background
+        @change="onPageChange" />
     </div>
 
     <!-- 日历视图：排期色条——排他商单按起止区间跨天色条，非排他按交付截止单日；点击跳详情 -->
@@ -730,18 +901,11 @@ function segmentTitle(order: OrderItem): string {
           <span class="calendar-day">{{ data.day.split('-')[2] }}</span>
           <!-- 仅当月格渲染色条，前后月填充格留空 -->
           <template v-if="data.type === 'current-month'">
-            <div
-              v-for="segment in visibleSegments(data.day)"
-              :key="`${segment.order.id}-${data.day}`"
-              class="calendar-segment"
-              :class="{ 'is-start': segment.isStart, 'is-end': segment.isEnd }"
-              :style="{
+            <div v-for="segment in visibleSegments(data.day)" :key="`${segment.order.id}-${data.day}`"
+              class="calendar-segment" :class="{ 'is-start': segment.isStart, 'is-end': segment.isEnd }" :style="{
                 backgroundColor: segmentColor(segment.order).bg,
                 color: segmentColor(segment.order).text,
-              }"
-              :title="segmentTitle(segment.order)"
-              @click="goDetail(segment.order.id)"
-            >
+              }" :title="segmentTitle(segment.order)" @click="goDetail(segment.order.id)">
               {{ segment.order.brandName }}
             </div>
             <div v-if="hiddenSegmentCount(data.day) > 0" class="calendar-more">
@@ -785,103 +949,221 @@ function segmentTitle(order: OrderItem): string {
   padding-top: 14px;
 }
 
-/* 筛选栏：无底色，行式紧凑排布；标签右对齐、控件等宽，视觉成列 */
-.filter-bar {
+/* ========== 总览统计卡 ========== */
+
+/* 薄荷绿渐变底板：4 个白色统计小卡浮在上面 */
+.overview-panel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* 行距 16 / 列距 28：列距与下方 .filter-grid 保持一致，四列对齐且更疏朗 */
+  gap: 16px 28px;
+  margin-bottom: 16px;
+  /* padding: 18px; */
+  border-radius: var(--app-radius-lg);
+  /* background: linear-gradient(135deg, #c9f2e4 0%, #a8ead6 45%, #8fe3cb 100%); */
+  /* box-shadow: 0 10px 26px rgba(23, 184, 144, 0.12); */
+}
+
+.overview-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(23, 184, 144, 0.1);
+  overflow: hidden;
+  /* 3D 倾斜：transform 全部由 CSS 变量组合（--tilt-x 由 JS 指针写，--lift 由 :hover 切换），
+     仅左右倾斜（rotateY），上下倾斜已去掉；所有位移收在这一条 transform 里，避免 hover 规则覆盖变量 */
+  transform: perspective(640px) rotateY(var(--tilt-x, 0deg)) translateY(var(--lift, 0px));
+  /* 250ms 让倾斜跟随带一点磁滞感（灵动），离开时同样平滑回正 */
+  transition:
+    transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease;
+  /* 入场「果冻回弹」：back-out 缓动自带 overshoot；
+     backwards 只负责入场前隐藏，结束后 transform 回到变量规则，hover 倾斜不被 fill 覆盖 */
+  animation: overview-in 380ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: var(--stagger, 0ms);
 }
 
-/* 一行：字段组横向排列，窄屏自动折行 */
-.filter-row {
+.overview-card:hover {
+  --lift: -2px;
+  box-shadow: 0 10px 22px rgba(23, 184, 144, 0.18);
+}
+
+.overview-label {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 16px;
+  gap: 8px;
+  font-size: calc(13px * var(--app-ui-scale));
+  color: var(--app-text-secondary);
+  line-height: 1.4;
 }
 
-/* 字段组：语义分组（标识/业务枚举/时间…），组间浅色竖线分隔，组内字段紧凑 */
-.filter-group {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 12px;
+.overview-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot-color, var(--app-primary));
+  /* 常驻柔和呼吸：负 stagger 作相位差（错开四卡节奏，同时避免首个周期空窗） */
+  animation: dot-breathe 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--stagger, 0ms) * -1);
 }
 
-.filter-group + .filter-group {
-  padding-left: 16px;
-  border-left: 1px solid var(--app-border);
+.overview-value {
+  font-size: calc(26px * var(--app-ui-scale));
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--app-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* 数值弹跳：首次挂载播一次；数据变化时由 :key 变化重挂载重播（240ms 一次性） */
+  animation: value-pop 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 两行首个分组统一固定宽度，让两行的第一条竖线垂直对齐：
-   392px = 2 × (label 64 + gap 6 + input 120) + 组内 item gap 12（第一行标识组的实际宽度）。
-   第二行报价组（2 × number 88 ≈ 270px）右侧自然留白，时间组被推到与第一行竖线对齐的位置；
-   若第一行首组控件宽度调整，此值需同步重算。 */
-.filter-row > .filter-group:first-child {
-  width: 392px;
+.overview-unit {
+  margin-left: 4px;
+  font-size: calc(13px * var(--app-ui-scale));
+  font-weight: 500;
+  color: var(--app-text-secondary);
 }
 
-/* 字段：label 固定宽右对齐 + 控件固定宽，保证跨行对齐成列 */
-.filter-item {
-  display: inline-flex;
+/* 入场：scale 0.92→1（back-out 缓动自然 overshoot 形成果冻回弹） */
+@keyframes overview-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 色点呼吸脉动 */
+@keyframes dot-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* 数值变化弹跳：先微缩再弹大最后落定 */
+@keyframes value-pop {
+  0% {
+    transform: scale(0.94);
+  }
+
+  45% {
+    transform: scale(1.06);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 统计卡断点：≤1100px 两列，≤640px 单列 */
+@media (max-width: 1100px) {
+  .overview-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .overview-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 系统开启「减少动态效果」：关闭入场/悬停/呼吸/弹跳与过渡（JS 侧同时跳过 count-up 与指针变量） */
+@media (prefers-reduced-motion: reduce) {
+  .overview-card,
+  .overview-dot,
+  .overview-value {
+    animation: none;
+    transition: none;
+  }
+
+  .overview-card:hover {
+    --lift: 0px;
+  }
+}
+
+/* ========== 筛选卡片 ========== */
+
+.filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 筛选网格：一行 4 等分；minmax(0,1fr) 允许子项收缩防止撑破；
+   列距 28 与上方 .overview-panel 一致，保持四列对齐且列间更疏朗 */
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 28px;
+}
+
+/* 单个筛选项：label 在上（左对齐），控件在下占满整格 */
+.filter-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 控件宽度统一跟随网格：input/select/日期范围取 100%（仅布局，外观全部走 Element Plus 默认样式） */
+.filter-control {
+  width: 100%;
+}
+
+/* 报价区间：双输入框 + 分隔符一行排开 */
+.filter-range-pair {
+  display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.filter-label {
-  width: 64px;
-  text-align: right;
-  font-size: calc(13px * var(--app-ui-scale));
-  color: var(--app-text-secondary);
-  white-space: nowrap;
-}
-
-/* 控件尺寸统一：input/select/数字框/日期范围各自固定宽度 */
-.filter-input {
-  width: 120px;
-}
-
-.filter-select {
-  width: 130px;
-}
-
-.filter-select-short {
-  width: 110px;
-}
-
 .filter-number {
-  width: 88px;
+  flex: 1;
+  min-width: 0;
+  width: auto;
 }
 
-.filter-range {
-  width: 220px;
+/* 筛选栏控件全部走 Element Plus 默认样式（与新建商单弹窗的表单控件完全一致），
+   不写 :deep 覆盖；高度/圆角/边框统一由全局 --el-component-size 与 --el-border-radius-base 控制 */
+
+/* 进阶筛选折叠面板：虚线上缘与主筛选区隔 */
+.filter-extra {
+  padding-top: 12px;
+  border-top: 1px dashed var(--app-border);
 }
 
-.filter-sep {
-  color: var(--app-text-secondary);
-}
-
-/* 控件高度拉齐：el-input-number 三档高度写死（30px）不吃全局 --el-component-size 放大，
-   与放大的 input/select（≈35px）错位；input/select 的 wrapper 同样显式对齐兜底 */
-.filter-bar :deep(.el-input-number) {
-  height: var(--el-component-size);
-}
-
-.filter-bar :deep(.el-input__wrapper),
-.filter-bar :deep(.el-select__wrapper) {
-  min-height: var(--el-component-size);
-}
-
-/* 操作按钮组：推到行尾右对齐；层级：更多筛选（link）< 重置 < 查询（primary） */
+/* 操作按钮行：独立一行，上与筛选网格虚线分隔；左更多筛选、右按钮组 */
 .filter-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-left: auto;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px dashed var(--app-border);
 }
 
-.filter-more {
-  font-size: calc(13px * var(--app-ui-scale));
+.filter-actions-right {
+  display: flex;
+  align-items: center;
 }
 
 /* CSS 三角箭头（项目未装图标库），展开旋转 180° */
@@ -900,25 +1182,119 @@ function segmentTitle(order: OrderItem): string {
   transform: rotate(180deg);
 }
 
-/* 进阶筛选折叠面板：虚线上缘与主筛选区隔，内部复用行/组排布 */
-.filter-extra {
-  padding-top: 10px;
-  border-top: 1px dashed var(--app-border);
+/* 筛选网格断点：≤1100px 3 列，≤768px 2 列，≤560px 1 列 */
+@media (max-width: 1100px) {
+  .filter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
-/* 窄屏：去掉组间竖线（折行后竖线悬空不好看），首组固定宽度一并恢复自适应 */
 @media (max-width: 768px) {
-  .filter-group + .filter-group {
-    padding-left: 0;
-    border-left: none;
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .filter-row > .filter-group:first-child {
-    width: auto;
+}
+
+@media (max-width: 560px) {
+  .filter-grid {
+    grid-template-columns: 1fr;
   }
+}
+
+/* 表格品牌方 + 商单名合并列：两行堆叠，品牌方在上加粗加深重点突出，商单名在下次级样式；
+   各自单行省略，mouse 悬停用原生 title 显示完整文本（不用列的 show-overflow-tooltip，双行结构检测不准） */
+.brand-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.brand-cell {
+  font-weight: 600;
+  color: var(--app-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.order-name-cell {
+  /* 左缩进让商单名与上方品牌方错开，视觉上形成从属层级 */
+  padding-left: 12px;
+  font-size: calc(12px * var(--app-ui-scale));
+  font-weight: 500;
+  color: var(--app-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .platform-tag {
   margin-right: 4px;
+}
+
+/* 平台标签主题色（浅底深字，各平台品牌色）：
+   覆盖 Element Plus el-tag 的三个 CSS 变量即可着色，无需 :type
+   抖音=黑、快手=橙红、小红书=红、视频号=橙、微博=红橙、哔哩哔哩=粉、知乎=蓝、今日头条=红、西瓜视频=红橙、其他=中性灰 */
+.platform-tag--douyin {
+  --el-tag-bg-color: #f2f3f5;
+  --el-tag-border-color: #e4e6eb;
+  --el-tag-text-color: #1f2329;
+}
+
+.platform-tag--kuaishou {
+  --el-tag-bg-color: #fff1eb;
+  --el-tag-border-color: #ffd8c7;
+  --el-tag-text-color: #ff4906;
+}
+
+.platform-tag--xiaohongshu {
+  --el-tag-bg-color: #ffeff0;
+  --el-tag-border-color: #ffd4d6;
+  --el-tag-text-color: #ff2442;
+}
+
+.platform-tag--videohao {
+  --el-tag-bg-color: #fff4e6;
+  --el-tag-border-color: #ffe0bf;
+  --el-tag-text-color: #fa8c16;
+}
+
+.platform-tag--weibo {
+  --el-tag-bg-color: #fff0ec;
+  --el-tag-border-color: #ffd5c8;
+  --el-tag-text-color: #e6162d;
+}
+
+.platform-tag--bilibili {
+  --el-tag-bg-color: #fff0f5;
+  --el-tag-border-color: #ffd3e2;
+  --el-tag-text-color: #fb7299;
+}
+
+.platform-tag--zhihu {
+  --el-tag-bg-color: #eaf3ff;
+  --el-tag-border-color: #c9e0ff;
+  --el-tag-text-color: #0066ff;
+}
+
+.platform-tag--toutiao {
+  --el-tag-bg-color: #fff0f0;
+  --el-tag-border-color: #ffd1d1;
+  --el-tag-text-color: #f04142;
+}
+
+.platform-tag--xigua {
+  --el-tag-bg-color: #fff1ee;
+  --el-tag-border-color: #ffd6cc;
+  --el-tag-text-color: #f85959;
+}
+
+.platform-tag--other {
+  --el-tag-bg-color: #f4f4f5;
+  --el-tag-border-color: #e9e9eb;
+  --el-tag-text-color: #909399;
 }
 
 .deadline-cell {

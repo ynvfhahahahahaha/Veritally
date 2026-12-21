@@ -28,23 +28,18 @@ export class UpdateOrderDto {
 
   @IsOptional()
   @IsString()
+  @Length(1, 50, { message: '商单名称长度需为 1-50 个字符' })
+  name?: string;
+
+  @IsOptional()
+  @IsString()
   @Length(1, 50, { message: '商单单号长度需为 1-50 个字符' })
   orderNo?: string;
 
   @IsOptional()
   @IsString()
-  @Length(1, 50, { message: '接单博主长度需为 1-50 个字符' })
-  bloggerName?: string;
-
-  @IsOptional()
-  @IsString()
-  @Length(1, 50, { message: '对接人长度需为 1-50 个字符' })
-  contactName?: string;
-
-  @IsOptional()
-  @IsString()
-  @Length(1, 50, { message: '对接人微信长度需为 1-50 个字符' })
-  contactWechat?: string;
+  @Length(1, 100, { message: '对接人长度需为 1-100 个字符' })
+  contact?: string;
 
   @IsOptional()
   @IsArray()
@@ -60,6 +55,11 @@ export class UpdateOrderDto {
   @IsOptional()
   @Matches(/^\d{1,8}(\.\d{1,2})?$/, { message: '金额格式不正确' })
   amount?: string;
+
+  /** 实收金额（选填）：已到账金额（如部分结算时先收的定金）；置换单不填 */
+  @IsOptional()
+  @Matches(/^\d{1,8}(\.\d{1,2})?$/, { message: '实收金额格式不正确' })
+  receivedAmount?: string;
 
   @IsOptional()
   @IsEnum(OrderType, { message: '合作类型不正确' })

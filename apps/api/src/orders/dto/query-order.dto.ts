@@ -46,9 +46,10 @@ export class QueryOrderDto {
   @IsString()
   orderNo?: string;
 
+  /** 品牌/商单/单号合一的关键词搜索：OR 模糊匹配 brandName / name / orderNo */
   @IsOptional()
   @IsString()
-  bloggerName?: string;
+  keyword?: string;
 
   @IsOptional()
   @Transform(toArray)

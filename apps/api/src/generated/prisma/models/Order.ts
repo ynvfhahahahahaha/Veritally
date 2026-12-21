@@ -28,22 +28,24 @@ export type AggregateOrder = {
 
 export type OrderAvgAggregateOutputType = {
   amount: runtime.Decimal | null
+  receivedAmount: runtime.Decimal | null
 }
 
 export type OrderSumAggregateOutputType = {
   amount: runtime.Decimal | null
+  receivedAmount: runtime.Decimal | null
 }
 
 export type OrderMinAggregateOutputType = {
   id: string | null
   userId: string | null
   brandName: string | null
+  name: string | null
   orderNo: string | null
-  bloggerName: string | null
-  contactName: string | null
-  contactWechat: string | null
+  contact: string | null
   brief: string | null
   amount: runtime.Decimal | null
+  receivedAmount: runtime.Decimal | null
   orderType: string | null
   status: string | null
   settlementStatus: string | null
@@ -54,6 +56,7 @@ export type OrderMinAggregateOutputType = {
   exclusiveStart: Date | null
   exclusiveEnd: Date | null
   remark: string | null
+  deletedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -62,12 +65,12 @@ export type OrderMaxAggregateOutputType = {
   id: string | null
   userId: string | null
   brandName: string | null
+  name: string | null
   orderNo: string | null
-  bloggerName: string | null
-  contactName: string | null
-  contactWechat: string | null
+  contact: string | null
   brief: string | null
   amount: runtime.Decimal | null
+  receivedAmount: runtime.Decimal | null
   orderType: string | null
   status: string | null
   settlementStatus: string | null
@@ -78,6 +81,7 @@ export type OrderMaxAggregateOutputType = {
   exclusiveStart: Date | null
   exclusiveEnd: Date | null
   remark: string | null
+  deletedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -86,13 +90,13 @@ export type OrderCountAggregateOutputType = {
   id: number
   userId: number
   brandName: number
+  name: number
   orderNo: number
-  bloggerName: number
-  contactName: number
-  contactWechat: number
+  contact: number
   platform: number
   brief: number
   amount: number
+  receivedAmount: number
   orderType: number
   status: number
   settlementStatus: number
@@ -103,8 +107,8 @@ export type OrderCountAggregateOutputType = {
   isExclusive: number
   exclusiveStart: number
   exclusiveEnd: number
-  attachments: number
   remark: number
+  deletedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -113,22 +117,24 @@ export type OrderCountAggregateOutputType = {
 
 export type OrderAvgAggregateInputType = {
   amount?: true
+  receivedAmount?: true
 }
 
 export type OrderSumAggregateInputType = {
   amount?: true
+  receivedAmount?: true
 }
 
 export type OrderMinAggregateInputType = {
   id?: true
   userId?: true
   brandName?: true
+  name?: true
   orderNo?: true
-  bloggerName?: true
-  contactName?: true
-  contactWechat?: true
+  contact?: true
   brief?: true
   amount?: true
+  receivedAmount?: true
   orderType?: true
   status?: true
   settlementStatus?: true
@@ -139,6 +145,7 @@ export type OrderMinAggregateInputType = {
   exclusiveStart?: true
   exclusiveEnd?: true
   remark?: true
+  deletedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -147,12 +154,12 @@ export type OrderMaxAggregateInputType = {
   id?: true
   userId?: true
   brandName?: true
+  name?: true
   orderNo?: true
-  bloggerName?: true
-  contactName?: true
-  contactWechat?: true
+  contact?: true
   brief?: true
   amount?: true
+  receivedAmount?: true
   orderType?: true
   status?: true
   settlementStatus?: true
@@ -163,6 +170,7 @@ export type OrderMaxAggregateInputType = {
   exclusiveStart?: true
   exclusiveEnd?: true
   remark?: true
+  deletedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -171,13 +179,13 @@ export type OrderCountAggregateInputType = {
   id?: true
   userId?: true
   brandName?: true
+  name?: true
   orderNo?: true
-  bloggerName?: true
-  contactName?: true
-  contactWechat?: true
+  contact?: true
   platform?: true
   brief?: true
   amount?: true
+  receivedAmount?: true
   orderType?: true
   status?: true
   settlementStatus?: true
@@ -188,8 +196,8 @@ export type OrderCountAggregateInputType = {
   isExclusive?: true
   exclusiveStart?: true
   exclusiveEnd?: true
-  attachments?: true
   remark?: true
+  deletedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -285,13 +293,13 @@ export type OrderGroupByOutputType = {
   id: string
   userId: string
   brandName: string
+  name: string | null
   orderNo: string | null
-  bloggerName: string | null
-  contactName: string | null
-  contactWechat: string | null
+  contact: string | null
   platform: string[]
   brief: string | null
   amount: runtime.Decimal | null
+  receivedAmount: runtime.Decimal | null
   orderType: string
   status: string
   settlementStatus: string
@@ -302,8 +310,8 @@ export type OrderGroupByOutputType = {
   isExclusive: boolean
   exclusiveStart: Date | null
   exclusiveEnd: Date | null
-  attachments: string[]
   remark: string | null
+  deletedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: OrderCountAggregateOutputType | null
@@ -335,13 +343,13 @@ export type OrderWhereInput = {
   id?: Prisma.StringFilter<"Order"> | string
   userId?: Prisma.StringFilter<"Order"> | string
   brandName?: Prisma.StringFilter<"Order"> | string
+  name?: Prisma.StringNullableFilter<"Order"> | string | null
   orderNo?: Prisma.StringNullableFilter<"Order"> | string | null
-  bloggerName?: Prisma.StringNullableFilter<"Order"> | string | null
-  contactName?: Prisma.StringNullableFilter<"Order"> | string | null
-  contactWechat?: Prisma.StringNullableFilter<"Order"> | string | null
+  contact?: Prisma.StringNullableFilter<"Order"> | string | null
   platform?: Prisma.StringNullableListFilter<"Order">
   brief?: Prisma.StringNullableFilter<"Order"> | string | null
   amount?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType?: Prisma.StringFilter<"Order"> | string
   status?: Prisma.StringFilter<"Order"> | string
   settlementStatus?: Prisma.StringFilter<"Order"> | string
@@ -352,8 +360,8 @@ export type OrderWhereInput = {
   isExclusive?: Prisma.BoolFilter<"Order"> | boolean
   exclusiveStart?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   exclusiveEnd?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
-  attachments?: Prisma.StringNullableListFilter<"Order">
   remark?: Prisma.StringNullableFilter<"Order"> | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -365,13 +373,13 @@ export type OrderOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   brandName?: Prisma.SortOrder
+  name?: Prisma.SortOrderInput | Prisma.SortOrder
   orderNo?: Prisma.SortOrderInput | Prisma.SortOrder
-  bloggerName?: Prisma.SortOrderInput | Prisma.SortOrder
-  contactName?: Prisma.SortOrderInput | Prisma.SortOrder
-  contactWechat?: Prisma.SortOrderInput | Prisma.SortOrder
+  contact?: Prisma.SortOrderInput | Prisma.SortOrder
   platform?: Prisma.SortOrder
   brief?: Prisma.SortOrderInput | Prisma.SortOrder
   amount?: Prisma.SortOrderInput | Prisma.SortOrder
+  receivedAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   orderType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   settlementStatus?: Prisma.SortOrder
@@ -382,8 +390,8 @@ export type OrderOrderByWithRelationInput = {
   isExclusive?: Prisma.SortOrder
   exclusiveStart?: Prisma.SortOrderInput | Prisma.SortOrder
   exclusiveEnd?: Prisma.SortOrderInput | Prisma.SortOrder
-  attachments?: Prisma.SortOrder
   remark?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -398,13 +406,13 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
   userId?: Prisma.StringFilter<"Order"> | string
   brandName?: Prisma.StringFilter<"Order"> | string
+  name?: Prisma.StringNullableFilter<"Order"> | string | null
   orderNo?: Prisma.StringNullableFilter<"Order"> | string | null
-  bloggerName?: Prisma.StringNullableFilter<"Order"> | string | null
-  contactName?: Prisma.StringNullableFilter<"Order"> | string | null
-  contactWechat?: Prisma.StringNullableFilter<"Order"> | string | null
+  contact?: Prisma.StringNullableFilter<"Order"> | string | null
   platform?: Prisma.StringNullableListFilter<"Order">
   brief?: Prisma.StringNullableFilter<"Order"> | string | null
   amount?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType?: Prisma.StringFilter<"Order"> | string
   status?: Prisma.StringFilter<"Order"> | string
   settlementStatus?: Prisma.StringFilter<"Order"> | string
@@ -415,8 +423,8 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   isExclusive?: Prisma.BoolFilter<"Order"> | boolean
   exclusiveStart?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   exclusiveEnd?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
-  attachments?: Prisma.StringNullableListFilter<"Order">
   remark?: Prisma.StringNullableFilter<"Order"> | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -428,13 +436,13 @@ export type OrderOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   brandName?: Prisma.SortOrder
+  name?: Prisma.SortOrderInput | Prisma.SortOrder
   orderNo?: Prisma.SortOrderInput | Prisma.SortOrder
-  bloggerName?: Prisma.SortOrderInput | Prisma.SortOrder
-  contactName?: Prisma.SortOrderInput | Prisma.SortOrder
-  contactWechat?: Prisma.SortOrderInput | Prisma.SortOrder
+  contact?: Prisma.SortOrderInput | Prisma.SortOrder
   platform?: Prisma.SortOrder
   brief?: Prisma.SortOrderInput | Prisma.SortOrder
   amount?: Prisma.SortOrderInput | Prisma.SortOrder
+  receivedAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   orderType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   settlementStatus?: Prisma.SortOrder
@@ -445,8 +453,8 @@ export type OrderOrderByWithAggregationInput = {
   isExclusive?: Prisma.SortOrder
   exclusiveStart?: Prisma.SortOrderInput | Prisma.SortOrder
   exclusiveEnd?: Prisma.SortOrderInput | Prisma.SortOrder
-  attachments?: Prisma.SortOrder
   remark?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.OrderCountOrderByAggregateInput
@@ -463,13 +471,13 @@ export type OrderScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Order"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Order"> | string
   brandName?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  name?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   orderNo?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
-  bloggerName?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
-  contactName?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
-  contactWechat?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  contact?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   platform?: Prisma.StringNullableListFilter<"Order">
   brief?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   amount?: Prisma.DecimalNullableWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: Prisma.DecimalNullableWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType?: Prisma.StringWithAggregatesFilter<"Order"> | string
   status?: Prisma.StringWithAggregatesFilter<"Order"> | string
   settlementStatus?: Prisma.StringWithAggregatesFilter<"Order"> | string
@@ -480,8 +488,8 @@ export type OrderScalarWhereWithAggregatesInput = {
   isExclusive?: Prisma.BoolWithAggregatesFilter<"Order"> | boolean
   exclusiveStart?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   exclusiveEnd?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
-  attachments?: Prisma.StringNullableListFilter<"Order">
   remark?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
 }
@@ -489,13 +497,13 @@ export type OrderScalarWhereWithAggregatesInput = {
 export type OrderCreateInput = {
   id?: string
   brandName: string
+  name?: string | null
   orderNo?: string | null
-  bloggerName?: string | null
-  contactName?: string | null
-  contactWechat?: string | null
+  contact?: string | null
   platform?: Prisma.OrderCreateplatformInput | string[]
   brief?: string | null
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType: string
   status: string
   settlementStatus?: string
@@ -506,8 +514,8 @@ export type OrderCreateInput = {
   isExclusive?: boolean
   exclusiveStart?: Date | string | null
   exclusiveEnd?: Date | string | null
-  attachments?: Prisma.OrderCreateattachmentsInput | string[]
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -519,13 +527,13 @@ export type OrderUncheckedCreateInput = {
   id?: string
   userId: string
   brandName: string
+  name?: string | null
   orderNo?: string | null
-  bloggerName?: string | null
-  contactName?: string | null
-  contactWechat?: string | null
+  contact?: string | null
   platform?: Prisma.OrderCreateplatformInput | string[]
   brief?: string | null
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType: string
   status: string
   settlementStatus?: string
@@ -536,8 +544,8 @@ export type OrderUncheckedCreateInput = {
   isExclusive?: boolean
   exclusiveStart?: Date | string | null
   exclusiveEnd?: Date | string | null
-  attachments?: Prisma.OrderCreateattachmentsInput | string[]
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   samples?: Prisma.SampleUncheckedCreateNestedManyWithoutOrderInput
@@ -547,13 +555,13 @@ export type OrderUncheckedCreateInput = {
 export type OrderUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bloggerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactWechat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platform?: Prisma.OrderUpdateplatformInput | string[]
   brief?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   settlementStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -564,8 +572,8 @@ export type OrderUpdateInput = {
   isExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exclusiveStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exclusiveEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  attachments?: Prisma.OrderUpdateattachmentsInput | string[]
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
@@ -577,13 +585,13 @@ export type OrderUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bloggerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactWechat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platform?: Prisma.OrderUpdateplatformInput | string[]
   brief?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   settlementStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -594,8 +602,8 @@ export type OrderUncheckedUpdateInput = {
   isExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exclusiveStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exclusiveEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  attachments?: Prisma.OrderUpdateattachmentsInput | string[]
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   samples?: Prisma.SampleUncheckedUpdateManyWithoutOrderNestedInput
@@ -606,13 +614,13 @@ export type OrderCreateManyInput = {
   id?: string
   userId: string
   brandName: string
+  name?: string | null
   orderNo?: string | null
-  bloggerName?: string | null
-  contactName?: string | null
-  contactWechat?: string | null
+  contact?: string | null
   platform?: Prisma.OrderCreateplatformInput | string[]
   brief?: string | null
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType: string
   status: string
   settlementStatus?: string
@@ -623,8 +631,8 @@ export type OrderCreateManyInput = {
   isExclusive?: boolean
   exclusiveStart?: Date | string | null
   exclusiveEnd?: Date | string | null
-  attachments?: Prisma.OrderCreateattachmentsInput | string[]
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -632,13 +640,13 @@ export type OrderCreateManyInput = {
 export type OrderUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bloggerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactWechat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platform?: Prisma.OrderUpdateplatformInput | string[]
   brief?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   settlementStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -649,8 +657,8 @@ export type OrderUpdateManyMutationInput = {
   isExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exclusiveStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exclusiveEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  attachments?: Prisma.OrderUpdateattachmentsInput | string[]
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -659,13 +667,13 @@ export type OrderUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bloggerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactWechat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platform?: Prisma.OrderUpdateplatformInput | string[]
   brief?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   settlementStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -676,8 +684,8 @@ export type OrderUncheckedUpdateManyInput = {
   isExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exclusiveStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exclusiveEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  attachments?: Prisma.OrderUpdateattachmentsInput | string[]
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -714,13 +722,13 @@ export type OrderCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   brandName?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   orderNo?: Prisma.SortOrder
-  bloggerName?: Prisma.SortOrder
-  contactName?: Prisma.SortOrder
-  contactWechat?: Prisma.SortOrder
+  contact?: Prisma.SortOrder
   platform?: Prisma.SortOrder
   brief?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  receivedAmount?: Prisma.SortOrder
   orderType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   settlementStatus?: Prisma.SortOrder
@@ -731,26 +739,27 @@ export type OrderCountOrderByAggregateInput = {
   isExclusive?: Prisma.SortOrder
   exclusiveStart?: Prisma.SortOrder
   exclusiveEnd?: Prisma.SortOrder
-  attachments?: Prisma.SortOrder
   remark?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type OrderAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  receivedAmount?: Prisma.SortOrder
 }
 
 export type OrderMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   brandName?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   orderNo?: Prisma.SortOrder
-  bloggerName?: Prisma.SortOrder
-  contactName?: Prisma.SortOrder
-  contactWechat?: Prisma.SortOrder
+  contact?: Prisma.SortOrder
   brief?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  receivedAmount?: Prisma.SortOrder
   orderType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   settlementStatus?: Prisma.SortOrder
@@ -761,6 +770,7 @@ export type OrderMaxOrderByAggregateInput = {
   exclusiveStart?: Prisma.SortOrder
   exclusiveEnd?: Prisma.SortOrder
   remark?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -769,12 +779,12 @@ export type OrderMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   brandName?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   orderNo?: Prisma.SortOrder
-  bloggerName?: Prisma.SortOrder
-  contactName?: Prisma.SortOrder
-  contactWechat?: Prisma.SortOrder
+  contact?: Prisma.SortOrder
   brief?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  receivedAmount?: Prisma.SortOrder
   orderType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   settlementStatus?: Prisma.SortOrder
@@ -785,12 +795,14 @@ export type OrderMinOrderByAggregateInput = {
   exclusiveStart?: Prisma.SortOrder
   exclusiveEnd?: Prisma.SortOrder
   remark?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type OrderSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  receivedAmount?: Prisma.SortOrder
 }
 
 export type OrderCreateNestedManyWithoutUserInput = {
@@ -873,10 +885,6 @@ export type OrderCreatetagsInput = {
   set: string[]
 }
 
-export type OrderCreateattachmentsInput = {
-  set: string[]
-}
-
 export type OrderUpdateplatformInput = {
   set?: string[]
   push?: string | string[]
@@ -891,21 +899,16 @@ export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
 
-export type OrderUpdateattachmentsInput = {
-  set?: string[]
-  push?: string | string[]
-}
-
 export type OrderCreateWithoutUserInput = {
   id?: string
   brandName: string
+  name?: string | null
   orderNo?: string | null
-  bloggerName?: string | null
-  contactName?: string | null
-  contactWechat?: string | null
+  contact?: string | null
   platform?: Prisma.OrderCreateplatformInput | string[]
   brief?: string | null
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType: string
   status: string
   settlementStatus?: string
@@ -916,8 +919,8 @@ export type OrderCreateWithoutUserInput = {
   isExclusive?: boolean
   exclusiveStart?: Date | string | null
   exclusiveEnd?: Date | string | null
-  attachments?: Prisma.OrderCreateattachmentsInput | string[]
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   samples?: Prisma.SampleCreateNestedManyWithoutOrderInput
@@ -927,13 +930,13 @@ export type OrderCreateWithoutUserInput = {
 export type OrderUncheckedCreateWithoutUserInput = {
   id?: string
   brandName: string
+  name?: string | null
   orderNo?: string | null
-  bloggerName?: string | null
-  contactName?: string | null
-  contactWechat?: string | null
+  contact?: string | null
   platform?: Prisma.OrderCreateplatformInput | string[]
   brief?: string | null
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType: string
   status: string
   settlementStatus?: string
@@ -944,8 +947,8 @@ export type OrderUncheckedCreateWithoutUserInput = {
   isExclusive?: boolean
   exclusiveStart?: Date | string | null
   exclusiveEnd?: Date | string | null
-  attachments?: Prisma.OrderCreateattachmentsInput | string[]
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   samples?: Prisma.SampleUncheckedCreateNestedManyWithoutOrderInput
@@ -985,13 +988,13 @@ export type OrderScalarWhereInput = {
   id?: Prisma.StringFilter<"Order"> | string
   userId?: Prisma.StringFilter<"Order"> | string
   brandName?: Prisma.StringFilter<"Order"> | string
+  name?: Prisma.StringNullableFilter<"Order"> | string | null
   orderNo?: Prisma.StringNullableFilter<"Order"> | string | null
-  bloggerName?: Prisma.StringNullableFilter<"Order"> | string | null
-  contactName?: Prisma.StringNullableFilter<"Order"> | string | null
-  contactWechat?: Prisma.StringNullableFilter<"Order"> | string | null
+  contact?: Prisma.StringNullableFilter<"Order"> | string | null
   platform?: Prisma.StringNullableListFilter<"Order">
   brief?: Prisma.StringNullableFilter<"Order"> | string | null
   amount?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType?: Prisma.StringFilter<"Order"> | string
   status?: Prisma.StringFilter<"Order"> | string
   settlementStatus?: Prisma.StringFilter<"Order"> | string
@@ -1002,8 +1005,8 @@ export type OrderScalarWhereInput = {
   isExclusive?: Prisma.BoolFilter<"Order"> | boolean
   exclusiveStart?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   exclusiveEnd?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
-  attachments?: Prisma.StringNullableListFilter<"Order">
   remark?: Prisma.StringNullableFilter<"Order"> | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
 }
@@ -1011,13 +1014,13 @@ export type OrderScalarWhereInput = {
 export type OrderCreateWithoutTransactionsInput = {
   id?: string
   brandName: string
+  name?: string | null
   orderNo?: string | null
-  bloggerName?: string | null
-  contactName?: string | null
-  contactWechat?: string | null
+  contact?: string | null
   platform?: Prisma.OrderCreateplatformInput | string[]
   brief?: string | null
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType: string
   status: string
   settlementStatus?: string
@@ -1028,8 +1031,8 @@ export type OrderCreateWithoutTransactionsInput = {
   isExclusive?: boolean
   exclusiveStart?: Date | string | null
   exclusiveEnd?: Date | string | null
-  attachments?: Prisma.OrderCreateattachmentsInput | string[]
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -1040,13 +1043,13 @@ export type OrderUncheckedCreateWithoutTransactionsInput = {
   id?: string
   userId: string
   brandName: string
+  name?: string | null
   orderNo?: string | null
-  bloggerName?: string | null
-  contactName?: string | null
-  contactWechat?: string | null
+  contact?: string | null
   platform?: Prisma.OrderCreateplatformInput | string[]
   brief?: string | null
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType: string
   status: string
   settlementStatus?: string
@@ -1057,8 +1060,8 @@ export type OrderUncheckedCreateWithoutTransactionsInput = {
   isExclusive?: boolean
   exclusiveStart?: Date | string | null
   exclusiveEnd?: Date | string | null
-  attachments?: Prisma.OrderCreateattachmentsInput | string[]
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   samples?: Prisma.SampleUncheckedCreateNestedManyWithoutOrderInput
@@ -1083,13 +1086,13 @@ export type OrderUpdateToOneWithWhereWithoutTransactionsInput = {
 export type OrderUpdateWithoutTransactionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bloggerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactWechat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platform?: Prisma.OrderUpdateplatformInput | string[]
   brief?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   settlementStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1100,8 +1103,8 @@ export type OrderUpdateWithoutTransactionsInput = {
   isExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exclusiveStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exclusiveEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  attachments?: Prisma.OrderUpdateattachmentsInput | string[]
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
@@ -1112,13 +1115,13 @@ export type OrderUncheckedUpdateWithoutTransactionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bloggerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactWechat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platform?: Prisma.OrderUpdateplatformInput | string[]
   brief?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   settlementStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1129,8 +1132,8 @@ export type OrderUncheckedUpdateWithoutTransactionsInput = {
   isExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exclusiveStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exclusiveEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  attachments?: Prisma.OrderUpdateattachmentsInput | string[]
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   samples?: Prisma.SampleUncheckedUpdateManyWithoutOrderNestedInput
@@ -1139,13 +1142,13 @@ export type OrderUncheckedUpdateWithoutTransactionsInput = {
 export type OrderCreateWithoutSamplesInput = {
   id?: string
   brandName: string
+  name?: string | null
   orderNo?: string | null
-  bloggerName?: string | null
-  contactName?: string | null
-  contactWechat?: string | null
+  contact?: string | null
   platform?: Prisma.OrderCreateplatformInput | string[]
   brief?: string | null
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType: string
   status: string
   settlementStatus?: string
@@ -1156,8 +1159,8 @@ export type OrderCreateWithoutSamplesInput = {
   isExclusive?: boolean
   exclusiveStart?: Date | string | null
   exclusiveEnd?: Date | string | null
-  attachments?: Prisma.OrderCreateattachmentsInput | string[]
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -1168,13 +1171,13 @@ export type OrderUncheckedCreateWithoutSamplesInput = {
   id?: string
   userId: string
   brandName: string
+  name?: string | null
   orderNo?: string | null
-  bloggerName?: string | null
-  contactName?: string | null
-  contactWechat?: string | null
+  contact?: string | null
   platform?: Prisma.OrderCreateplatformInput | string[]
   brief?: string | null
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType: string
   status: string
   settlementStatus?: string
@@ -1185,8 +1188,8 @@ export type OrderUncheckedCreateWithoutSamplesInput = {
   isExclusive?: boolean
   exclusiveStart?: Date | string | null
   exclusiveEnd?: Date | string | null
-  attachments?: Prisma.OrderCreateattachmentsInput | string[]
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutOrderInput
@@ -1211,13 +1214,13 @@ export type OrderUpdateToOneWithWhereWithoutSamplesInput = {
 export type OrderUpdateWithoutSamplesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bloggerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactWechat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platform?: Prisma.OrderUpdateplatformInput | string[]
   brief?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   settlementStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1228,8 +1231,8 @@ export type OrderUpdateWithoutSamplesInput = {
   isExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exclusiveStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exclusiveEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  attachments?: Prisma.OrderUpdateattachmentsInput | string[]
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
@@ -1240,13 +1243,13 @@ export type OrderUncheckedUpdateWithoutSamplesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bloggerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactWechat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platform?: Prisma.OrderUpdateplatformInput | string[]
   brief?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   settlementStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1257,8 +1260,8 @@ export type OrderUncheckedUpdateWithoutSamplesInput = {
   isExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exclusiveStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exclusiveEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  attachments?: Prisma.OrderUpdateattachmentsInput | string[]
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutOrderNestedInput
@@ -1267,13 +1270,13 @@ export type OrderUncheckedUpdateWithoutSamplesInput = {
 export type OrderCreateManyUserInput = {
   id?: string
   brandName: string
+  name?: string | null
   orderNo?: string | null
-  bloggerName?: string | null
-  contactName?: string | null
-  contactWechat?: string | null
+  contact?: string | null
   platform?: Prisma.OrderCreateplatformInput | string[]
   brief?: string | null
   amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType: string
   status: string
   settlementStatus?: string
@@ -1284,8 +1287,8 @@ export type OrderCreateManyUserInput = {
   isExclusive?: boolean
   exclusiveStart?: Date | string | null
   exclusiveEnd?: Date | string | null
-  attachments?: Prisma.OrderCreateattachmentsInput | string[]
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1293,13 +1296,13 @@ export type OrderCreateManyUserInput = {
 export type OrderUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bloggerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactWechat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platform?: Prisma.OrderUpdateplatformInput | string[]
   brief?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   settlementStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1310,8 +1313,8 @@ export type OrderUpdateWithoutUserInput = {
   isExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exclusiveStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exclusiveEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  attachments?: Prisma.OrderUpdateattachmentsInput | string[]
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   samples?: Prisma.SampleUpdateManyWithoutOrderNestedInput
@@ -1321,13 +1324,13 @@ export type OrderUpdateWithoutUserInput = {
 export type OrderUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bloggerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactWechat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platform?: Prisma.OrderUpdateplatformInput | string[]
   brief?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   settlementStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1338,8 +1341,8 @@ export type OrderUncheckedUpdateWithoutUserInput = {
   isExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exclusiveStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exclusiveEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  attachments?: Prisma.OrderUpdateattachmentsInput | string[]
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   samples?: Prisma.SampleUncheckedUpdateManyWithoutOrderNestedInput
@@ -1349,13 +1352,13 @@ export type OrderUncheckedUpdateWithoutUserInput = {
 export type OrderUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bloggerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  contactWechat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platform?: Prisma.OrderUpdateplatformInput | string[]
   brief?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  receivedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   orderType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   settlementStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1366,8 +1369,8 @@ export type OrderUncheckedUpdateManyWithoutUserInput = {
   isExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   exclusiveStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exclusiveEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  attachments?: Prisma.OrderUpdateattachmentsInput | string[]
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1416,13 +1419,13 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   id?: boolean
   userId?: boolean
   brandName?: boolean
+  name?: boolean
   orderNo?: boolean
-  bloggerName?: boolean
-  contactName?: boolean
-  contactWechat?: boolean
+  contact?: boolean
   platform?: boolean
   brief?: boolean
   amount?: boolean
+  receivedAmount?: boolean
   orderType?: boolean
   status?: boolean
   settlementStatus?: boolean
@@ -1433,8 +1436,8 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   isExclusive?: boolean
   exclusiveStart?: boolean
   exclusiveEnd?: boolean
-  attachments?: boolean
   remark?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1447,13 +1450,13 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   id?: boolean
   userId?: boolean
   brandName?: boolean
+  name?: boolean
   orderNo?: boolean
-  bloggerName?: boolean
-  contactName?: boolean
-  contactWechat?: boolean
+  contact?: boolean
   platform?: boolean
   brief?: boolean
   amount?: boolean
+  receivedAmount?: boolean
   orderType?: boolean
   status?: boolean
   settlementStatus?: boolean
@@ -1464,8 +1467,8 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   isExclusive?: boolean
   exclusiveStart?: boolean
   exclusiveEnd?: boolean
-  attachments?: boolean
   remark?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1475,13 +1478,13 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   id?: boolean
   userId?: boolean
   brandName?: boolean
+  name?: boolean
   orderNo?: boolean
-  bloggerName?: boolean
-  contactName?: boolean
-  contactWechat?: boolean
+  contact?: boolean
   platform?: boolean
   brief?: boolean
   amount?: boolean
+  receivedAmount?: boolean
   orderType?: boolean
   status?: boolean
   settlementStatus?: boolean
@@ -1492,8 +1495,8 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   isExclusive?: boolean
   exclusiveStart?: boolean
   exclusiveEnd?: boolean
-  attachments?: boolean
   remark?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1503,13 +1506,13 @@ export type OrderSelectScalar = {
   id?: boolean
   userId?: boolean
   brandName?: boolean
+  name?: boolean
   orderNo?: boolean
-  bloggerName?: boolean
-  contactName?: boolean
-  contactWechat?: boolean
+  contact?: boolean
   platform?: boolean
   brief?: boolean
   amount?: boolean
+  receivedAmount?: boolean
   orderType?: boolean
   status?: boolean
   settlementStatus?: boolean
@@ -1520,13 +1523,13 @@ export type OrderSelectScalar = {
   isExclusive?: boolean
   exclusiveStart?: boolean
   exclusiveEnd?: boolean
-  attachments?: boolean
   remark?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "brandName" | "orderNo" | "bloggerName" | "contactName" | "contactWechat" | "platform" | "brief" | "amount" | "orderType" | "status" | "settlementStatus" | "contentForm" | "priceType" | "tags" | "deliveryDeadline" | "isExclusive" | "exclusiveStart" | "exclusiveEnd" | "attachments" | "remark" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "brandName" | "name" | "orderNo" | "contact" | "platform" | "brief" | "amount" | "receivedAmount" | "orderType" | "status" | "settlementStatus" | "contentForm" | "priceType" | "tags" | "deliveryDeadline" | "isExclusive" | "exclusiveStart" | "exclusiveEnd" | "remark" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   samples?: boolean | Prisma.Order$samplesArgs<ExtArgs>
@@ -1551,13 +1554,13 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     id: string
     userId: string
     brandName: string
+    name: string | null
     orderNo: string | null
-    bloggerName: string | null
-    contactName: string | null
-    contactWechat: string | null
+    contact: string | null
     platform: string[]
     brief: string | null
     amount: runtime.Decimal | null
+    receivedAmount: runtime.Decimal | null
     orderType: string
     status: string
     settlementStatus: string
@@ -1568,8 +1571,8 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     isExclusive: boolean
     exclusiveStart: Date | null
     exclusiveEnd: Date | null
-    attachments: string[]
     remark: string | null
+    deletedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["order"]>
@@ -2001,13 +2004,13 @@ export interface OrderFieldRefs {
   readonly id: Prisma.FieldRef<"Order", 'String'>
   readonly userId: Prisma.FieldRef<"Order", 'String'>
   readonly brandName: Prisma.FieldRef<"Order", 'String'>
+  readonly name: Prisma.FieldRef<"Order", 'String'>
   readonly orderNo: Prisma.FieldRef<"Order", 'String'>
-  readonly bloggerName: Prisma.FieldRef<"Order", 'String'>
-  readonly contactName: Prisma.FieldRef<"Order", 'String'>
-  readonly contactWechat: Prisma.FieldRef<"Order", 'String'>
+  readonly contact: Prisma.FieldRef<"Order", 'String'>
   readonly platform: Prisma.FieldRef<"Order", 'String[]'>
   readonly brief: Prisma.FieldRef<"Order", 'String'>
   readonly amount: Prisma.FieldRef<"Order", 'Decimal'>
+  readonly receivedAmount: Prisma.FieldRef<"Order", 'Decimal'>
   readonly orderType: Prisma.FieldRef<"Order", 'String'>
   readonly status: Prisma.FieldRef<"Order", 'String'>
   readonly settlementStatus: Prisma.FieldRef<"Order", 'String'>
@@ -2018,8 +2021,8 @@ export interface OrderFieldRefs {
   readonly isExclusive: Prisma.FieldRef<"Order", 'Boolean'>
   readonly exclusiveStart: Prisma.FieldRef<"Order", 'DateTime'>
   readonly exclusiveEnd: Prisma.FieldRef<"Order", 'DateTime'>
-  readonly attachments: Prisma.FieldRef<"Order", 'String[]'>
   readonly remark: Prisma.FieldRef<"Order", 'String'>
+  readonly deletedAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>
 }

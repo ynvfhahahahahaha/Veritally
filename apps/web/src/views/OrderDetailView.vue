@@ -91,22 +91,37 @@ const canCancel = computed<boolean>(() => {
   return true;
 });
 
-/** 前进流转：回款不可逆需确认；其余单步直接执行 */
+/** 回款确认弹窗里的实收金额校验：与后端 DTO 保持同一正则（整数最多 8 位、小数最多 2 位） */
+const RECEIVED_AMOUNT_PATTERN = /^\d{1,8}(\.\d{1,2})?$/;
+
+/**
+ * 前进流转：回款不可逆需填「实收金额」（默认带出约定报价，可修改；必填并校验格式），
+ * 确认后后端同时把 settlementStatus 置为「已结清」；其余单步直接执行
+ */
 async function handleAdvance(): Promise<void> {
   if (!detail.value || !nextStatus.value) return;
+  let receivedAmount: string | undefined;
   if (nextStatus.value === OrderStatus.PAID_OFF) {
     try {
-      await ElMessageBox.confirm('回款后商单完结，确定已收到款项？', '回款确认', {
-        confirmButtonText: '确定回款',
-        cancelButtonText: '再等等',
-        type: 'warning',
-      });
+      const { value } = await ElMessageBox.prompt(
+        '回款后商单完结，结算状态将自动置为「已结清」。请输入实收金额：',
+        '回款确认',
+        {
+          confirmButtonText: '确定回款',
+          cancelButtonText: '再等等',
+          inputValue: detail.value.amount ?? '',
+          inputPlaceholder: '实收金额',
+          inputPattern: RECEIVED_AMOUNT_PATTERN,
+          inputErrorMessage: '金额格式不正确（整数最多 8 位，小数最多 2 位）',
+        },
+      );
+      receivedAmount = String(value).trim();
     } catch {
       return;
     }
   }
   try {
-    detail.value = await orderApi.updateStatus(detail.value.id, nextStatus.value);
+    detail.value = await orderApi.updateStatus(detail.value.id, nextStatus.value, receivedAmount);
     ElMessage.success(`已流转到「${ORDER_STATUS_LABELS[nextStatus.value]}」`);
   } catch (error) {
     ElMessage.error((error as Error).message);
@@ -169,7 +184,7 @@ async function handleDelete(): Promise<void> {
   if (!detail.value) return;
   try {
     await ElMessageBox.confirm(
-      `确定删除商单「${detail.value.brandName}」？样品与作品绑定将一并删除，不可恢复。`,
+      `确定删除商单「${detail.value.brandName}」？删除后不再在列表与统计中显示（软删除，数据保留，可联系恢复）。`,
       '删除确认',
       { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning' },
     );
@@ -199,6 +214,13 @@ const amountText = computed<string>(() => {
   const order = detail.value;
   if (!order || order.amount === null || order.orderType === OrderType.EXCHANGE) return '—';
   return `¥${Number(order.amount).toFixed(2)}`;
+});
+
+/** 实收金额文案：仅回款时填写，未回款为 null 显示「—」 */
+const receivedAmountText = computed<string>(() => {
+  const order = detail.value;
+  if (!order || order.receivedAmount === null) return '—';
+  return `¥${Number(order.receivedAmount).toFixed(2)}`;
 });
 
 /** 平台文案：多选枚举转中文，顿号连接 */
@@ -243,10 +265,11 @@ const platformsText = computed<string>(() => {
     <template v-if="detail">
       <!-- 商单基础信息展示（附件/流水等字段随对应模块接入） -->
       <el-descriptions :column="2" border class="detail-info">
+        <el-descriptions-item label="商单名">{{ detail.name || '—' }}</el-descriptions-item>
         <el-descriptions-item label="商单单号">{{ detail.orderNo || '—' }}</el-descriptions-item>
-        <el-descriptions-item label="接单博主">{{ detail.bloggerName || '—' }}</el-descriptions-item>
         <el-descriptions-item label="发布平台">{{ platformsText }}</el-descriptions-item>
         <el-descriptions-item label="约定报价">{{ amountText }}</el-descriptions-item>
+        <el-descriptions-item label="实收金额">{{ receivedAmountText }}</el-descriptions-item>
         <el-descriptions-item label="报价类型">
           {{ detail.priceType ? PRICE_TYPE_LABELS[detail.priceType as keyof typeof PRICE_TYPE_LABELS] : '—' }}
         </el-descriptions-item>
@@ -263,10 +286,7 @@ const platformsText = computed<string>(() => {
         <el-descriptions-item label="自定义标签">
           {{ detail.tags.length > 0 ? detail.tags.join('、') : '—' }}
         </el-descriptions-item>
-        <el-descriptions-item label="对接人">
-          {{ detail.contactName || '—' }}
-          <template v-if="detail.contactWechat">（微信：{{ detail.contactWechat }}）</template>
-        </el-descriptions-item>
+        <el-descriptions-item label="对接人">{{ detail.contact || '—' }}</el-descriptions-item>
         <el-descriptions-item label="Brief">{{ detail.brief || '—' }}</el-descriptions-item>
         <el-descriptions-item label="备注" :span="2">
           {{ detail.remark || '—' }}

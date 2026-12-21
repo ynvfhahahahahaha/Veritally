@@ -104,13 +104,13 @@ model Order {
   userId           String
   user             User      @relation(fields: [userId], references: [id])
   brandName        String // 品牌方名称
+  name             String? // 商单名称（与品牌方名称 brandName 区分，选填）
   orderNo          String? // 商单单号（自填，如品牌方 PO 单号；筛选模糊搜索）
-  bloggerName      String? // 接单博主/执行博主（区分对接人 contactName）
-  contactName      String? // 对接人
-  contactWechat    String? // 对接人微信
-  platform         String[] // 发布平台（多选）：DOUYIN | XIAOHONGSHU | VIDEOHAO | OTHER
+  contact          String? // 对接人（名字+微信合一：如「小李（微信：xl123）」；原 contactName/contactWechat 两字段已合并）
+  platform         String[] // 发布平台（多选）：DOUYIN | KUAISHOU | XIAOHONGSHU | VIDEOHAO | WEIBO | BILIBILI | ZHIHU | TOUTIAO | XIGUA | OTHER
   brief            String? // 品牌拍摄需求文案
   amount           Decimal?  @db.Decimal(10, 2) // 约定报价（预报价，非实际流水；置换单恒 null）
+  receivedAmount   Decimal?  @db.Decimal(10, 2) // 实收金额（确认回款时填写，实际到账；同时结算状态自动置为已结清）
   orderType        String // PAID 付费 | EXCHANGE 置换 | COMMISSION 寄拍佣金
   status           String // NEGOTIATING 洽谈 | ACCEPTED 接单 | REVIEWING 审稿 | PUBLISHED 发布 | VERIFIED 验收 | PAID_OFF 回款 | CANCELED 取消
   settlementStatus String   @default("UNSETTLED") // 结算状态（独立于流程状态）：UNSETTLED 未结算 | PARTIAL 部分结算 | SETTLED 已结清
@@ -121,8 +121,8 @@ model Order {
   isExclusive      Boolean   @default(false) // 是否排他
   exclusiveStart   DateTime? // 排他起始（开启排他时必填）
   exclusiveEnd     DateTime? // 排他结束
-  attachments      String[]  @default([]) // 附件 url 数组（上传功能阶段3 做）
   remark           String?
+  deletedAt        DateTime? // 软删除时间（null = 正常；删除只打标记不物理删，出问题可恢复；所有查询必须过滤 deletedAt: null）
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 

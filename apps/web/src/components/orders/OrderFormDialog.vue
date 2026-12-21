@@ -30,19 +30,22 @@ const emit = defineEmits<{
 
 interface FormState {
   brandName: string;
+  /** 商单名称（选填，与品牌方名称区分） */
+  name: string;
   orderNo: string;
-  bloggerName: string;
   orderType: OrderType;
   amount: string;
+  /** 实收金额（选填）：已到账金额（如部分结算先收的定金） */
+  receivedAmount: string;
   priceType: PriceType | '';
   contentForm: ContentForm | '';
   platforms: OrderPlatform[];
   deliveryDeadline: string;
   isExclusive: boolean;
-  exclusiveStart: string;
-  exclusiveEnd: string;
-  contactName: string;
-  contactWechat: string;
+  /** 排他时间区间（一体化 range 选择器）：[起始, 结束]（YYYY-MM-DD），未选为 null */
+  exclusiveRange: [string, string] | null;
+  /** 对接人（名字+微信合一，如「小李（微信：xl123）」） */
+  contact: string;
   settlementStatus: SettlementStatus;
   tags: string[];
   brief: string;
@@ -54,20 +57,19 @@ const saving = ref(false);
 
 const form = reactive<FormState>({
   brandName: '',
+  name: '',
   orderNo: '',
-  bloggerName: '',
   orderType: OrderType.PAID,
   amount: '',
+  receivedAmount: '',
   // 报价类型/内容形式用空串表示未选，提交时不传（后端置 null 或保持原值）
   priceType: '',
   contentForm: '',
   platforms: [],
   deliveryDeadline: '',
   isExclusive: false,
-  exclusiveStart: '',
-  exclusiveEnd: '',
-  contactName: '',
-  contactWechat: '',
+  exclusiveRange: null,
+  contact: '',
   settlementStatus: SettlementStatus.UNSETTLED,
   tags: [],
   brief: '',
@@ -83,8 +85,26 @@ const rules: FormRules<FormState> = {
     { required: true, type: 'array', min: 1, message: '请至少选择一个发布平台', trigger: 'change' },
   ],
   amount: [{ pattern: /^\d{1,8}(\.\d{1,2})?$/, message: '金额格式不正确（整数部分最多 8 位；小数最多 2 位）', trigger: 'blur' }],
-  exclusiveStart: [{ required: true, message: '开启排他后需填写排他起始时间', trigger: 'change' }],
-  exclusiveEnd: [{ required: true, message: '开启排他后需填写排他结束时间', trigger: 'change' }],
+  receivedAmount: [{ pattern: /^\d{1,8}(\.\d{1,2})?$/, message: '实收金额格式不正确（整数部分最多 8 位；小数最多 2 位）', trigger: 'blur' }],
+  exclusiveRange: [
+    {
+      required: true,
+      trigger: 'change',
+      // 一体 range 选择器：必须两端都选且结束晚于起始（与后端 validateExclusiveRange 规则一致）
+      validator: (_rule, value, callback) => {
+        const range = value as [string, string] | null;
+        if (!range || !range[0] || !range[1]) {
+          callback(new Error('开启排他后需选择排他时间范围'));
+          return;
+        }
+        if (range[0] >= range[1]) {
+          callback(new Error('排他结束日期需晚于起始日期'));
+          return;
+        }
+        callback();
+      },
+    },
+  ],
 };
 
 const typeOptions = Object.values(OrderType).map((value) => ({
@@ -129,19 +149,22 @@ watch(
     if (!visible) return;
     const order = props.order;
     form.brandName = order?.brandName ?? '';
+    form.name = order?.name ?? '';
     form.orderNo = order?.orderNo ?? '';
-    form.bloggerName = order?.bloggerName ?? '';
     form.orderType = order?.orderType ?? OrderType.PAID;
     form.amount = order?.amount ?? '';
+    form.receivedAmount = order?.receivedAmount ?? '';
     form.priceType = order?.priceType ?? '';
     form.contentForm = order?.contentForm ?? '';
     form.platforms = order ? [...order.platform] : [];
     form.deliveryDeadline = toDayString(order?.deliveryDeadline ?? null);
     form.isExclusive = order?.isExclusive ?? false;
-    form.exclusiveStart = toDayString(order?.exclusiveStart ?? null);
-    form.exclusiveEnd = toDayString(order?.exclusiveEnd ?? null);
-    form.contactName = order?.contactName ?? '';
-    form.contactWechat = order?.contactWechat ?? '';
+    // 排他起止回填为一体化区间：两端都有值才回填，否则置空
+    form.exclusiveRange =
+      order?.exclusiveStart && order?.exclusiveEnd
+        ? [toDayString(order.exclusiveStart), toDayString(order.exclusiveEnd)]
+        : null;
+    form.contact = order?.contact ?? '';
     form.settlementStatus = order?.settlementStatus ?? SettlementStatus.UNSETTLED;
     form.tags = order ? [...order.tags] : [];
     form.brief = order?.brief ?? '';
@@ -160,13 +183,14 @@ async function handleSubmit(): Promise<void> {
   try {
     const payload: OrderPayload = {
       brandName: form.brandName,
+      name: form.name || undefined,
       orderNo: form.orderNo || undefined,
-      bloggerName: form.bloggerName || undefined,
-      contactName: form.contactName || undefined,
-      contactWechat: form.contactWechat || undefined,
+      contact: form.contact || undefined,
       platforms: form.platforms,
       brief: form.brief || undefined,
       amount: form.orderType === OrderType.EXCHANGE ? undefined : form.amount || undefined,
+      receivedAmount:
+        form.orderType === OrderType.EXCHANGE ? undefined : form.receivedAmount || undefined,
       orderType: form.orderType,
       settlementStatus: form.settlementStatus,
       contentForm: form.contentForm || undefined,
@@ -176,8 +200,9 @@ async function handleSubmit(): Promise<void> {
       deliveryDeadline: form.deliveryDeadline ? toUtcDay(form.deliveryDeadline) : undefined,
       isExclusive: form.isExclusive,
       exclusiveStart:
-        form.isExclusive && form.exclusiveStart ? toUtcDay(form.exclusiveStart) : undefined,
-      exclusiveEnd: form.isExclusive && form.exclusiveEnd ? toUtcDay(form.exclusiveEnd) : undefined,
+        form.isExclusive && form.exclusiveRange ? toUtcDay(form.exclusiveRange[0]) : undefined,
+      exclusiveEnd:
+        form.isExclusive && form.exclusiveRange ? toUtcDay(form.exclusiveRange[1]) : undefined,
       remark: form.remark || undefined,
     };
     const saved = props.order
@@ -198,23 +223,23 @@ async function handleSubmit(): Promise<void> {
   <el-dialog :model-value="modelValue" :title="order ? '编辑商单' : '新建商单'" width="760px" destroy-on-close
     @update:model-value="emit('update:modelValue', $event)">
     <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
-      <el-form-item label="品牌名称" prop="brandName">
-        <el-input v-model="form.brandName" placeholder="品牌方名称" maxlength="50" />
-      </el-form-item>
-
-      <!-- 标识类新字段：单号/接单博主并排（接单博主 = 执行博主，区别于下方对接人） -->
+      <!-- 品牌方名称（必填）与商单名称（选填）并排 -->
       <el-row :gutter="12">
         <el-col :span="12">
-          <el-form-item label="商单单号" prop="orderNo">
-            <el-input v-model="form.orderNo" placeholder="如品牌方 PO 单号" maxlength="50" />
+          <el-form-item label="品牌名称" prop="brandName">
+            <el-input v-model="form.brandName" placeholder="请输入品牌方名称" maxlength="50" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="接单博主" prop="bloggerName">
-            <el-input v-model="form.bloggerName" placeholder="执行博主（非对接人）" maxlength="50" />
+          <el-form-item label="商单名称" prop="name">
+            <el-input v-model="form.name" placeholder="选填，商单 / 项目名称" maxlength="50" />
           </el-form-item>
         </el-col>
       </el-row>
+
+      <el-form-item label="商单单号" prop="orderNo">
+        <el-input v-model="form.orderNo" placeholder="如品牌方 PO 单号" maxlength="50" />
+      </el-form-item>
 
       <el-form-item label="合作类型" prop="orderType">
         <el-select v-model="form.orderType" class="full-width">
@@ -222,9 +247,19 @@ async function handleSubmit(): Promise<void> {
         </el-select>
       </el-form-item>
 
-      <el-form-item v-if="form.orderType !== OrderType.EXCHANGE" label="约定报价" prop="amount">
-        <el-input v-model="form.amount" placeholder="预报价金额（非实际流水）" />
-      </el-form-item>
+      <!-- 约定报价 + 实收金额并排（非置换单）：实收金额选填，部分结算时可先填已收到的定金 -->
+      <el-row v-if="form.orderType !== OrderType.EXCHANGE" :gutter="12">
+        <el-col :span="12">
+          <el-form-item label="约定报价" prop="amount">
+            <el-input v-model="form.amount" placeholder="预报价金额（非实际流水）" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="实收金额" prop="receivedAmount">
+            <el-input v-model="form.receivedAmount" placeholder="选填，已收款金额（如定金）" />
+          </el-form-item>
+        </el-col>
+      </el-row>
       <el-form-item v-else label="约定报价">
         <div class="form-tip">置换单金额记在样品价值，商单不填金额</div>
       </el-form-item>
@@ -262,22 +297,15 @@ async function handleSubmit(): Promise<void> {
         <el-switch v-model="form.isExclusive" />
       </el-form-item>
 
-      <template v-if="form.isExclusive">
-        <el-form-item label="排他起始" prop="exclusiveStart">
-          <el-date-picker v-model="form.exclusiveStart" type="date" value-format="YYYY-MM-DD" placeholder="排他起始日期"
-            class="full-width" />
-        </el-form-item>
-        <el-form-item label="排他结束" prop="exclusiveEnd">
-          <el-date-picker v-model="form.exclusiveEnd" type="date" value-format="YYYY-MM-DD" placeholder="排他结束日期"
-            class="full-width" />
-        </el-form-item>
-      </template>
+      <!-- 排他时间：一体化日期范围选择器（一个控件选起止），比两个单日期框省一行 -->
+      <el-form-item v-if="form.isExclusive" label="排他时间" prop="exclusiveRange">
+        <el-date-picker v-model="form.exclusiveRange" type="daterange" value-format="YYYY-MM-DD"
+          range-separator="至" start-placeholder="排他起始" end-placeholder="排他结束"
+          class="full-width" />
+      </el-form-item>
 
-      <el-form-item label="对接人">
-        <div class="contact-row">
-          <el-input v-model="form.contactName" placeholder="对接人" maxlength="50" />
-          <el-input v-model="form.contactWechat" placeholder="微信" maxlength="50" />
-        </div>
+      <el-form-item label="对接人" prop="contact">
+        <el-input v-model="form.contact" placeholder="如：小李（微信：xl123）" maxlength="100" />
       </el-form-item>
 
       <!-- 结算状态 + 自定义标签并排；标签可输入回车自建 -->
@@ -316,12 +344,6 @@ async function handleSubmit(): Promise<void> {
 
 <style scoped>
 .full-width {
-  width: 100%;
-}
-
-.contact-row {
-  display: flex;
-  gap: 12px;
   width: 100%;
 }
 

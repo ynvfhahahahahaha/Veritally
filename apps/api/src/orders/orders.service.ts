@@ -24,6 +24,22 @@ export interface OrderListResult {
   pageSize: number;
 }
 
+/**
+ * 商单总览统计（列表页顶部四个统计卡数据源）：
+ * - inProgress    进行中（跟进中）：所有非终态商单数（排除已取消、已回款）
+ * - monthNew      本月新签：createdAt 落在东八区当前自然月内的商单数
+ * - pendingAmount 待收款总额：结算状态=未结算(UNSETTLED) 的约定报价之和
+ * - settledAmount 已结清金额：结算状态=已结清(SETTLED) 的实收金额(receivedAmount)之和；
+ *                  实收金额为空（手动置已结清/存量数据）时回退约定报价 amount
+ * 金额为 Decimal 序列化字符串（两位小数）；置换单 amount 恒 null 天然不参与金额合计。
+ */
+export interface OrderStats {
+  inProgress: number;
+  monthNew: number;
+  pendingAmount: string;
+  settledAmount: string;
+}
+
 @Injectable()
 export class OrdersService {
   constructor(private readonly prisma: PrismaService) {}
@@ -34,14 +50,21 @@ export class OrdersService {
    * （日历视图、排他冲突全量匹配用），响应结构统一为 { items, total, page, pageSize }。
    */
   async list(userId: string, query: QueryOrderDto = {}): Promise<OrderListResult> {
-    const where: Prisma.OrderWhereInput = { userId };
+    // deletedAt: null 过滤软删除商单（软删除见 remove()，所有读路径都必须带上这个条件）
+    const where: Prisma.OrderWhereInput = { userId, deletedAt: null };
 
-    // 单号/博主：模糊匹配（contains，大小写不敏感）
+    // 单号：模糊匹配（contains，大小写不敏感）
     if (query.orderNo) {
       where.orderNo = { contains: query.orderNo, mode: 'insensitive' };
     }
-    if (query.bloggerName) {
-      where.bloggerName = { contains: query.bloggerName, mode: 'insensitive' };
+
+    // 品牌/商单/单号合一关键词：OR 三字段模糊匹配（找单第一直觉是品牌名，单号是自填记不住）
+    if (query.keyword) {
+      where.OR = [
+        { brandName: { contains: query.keyword, mode: 'insensitive' } },
+        { name: { contains: query.keyword, mode: 'insensitive' } },
+        { orderNo: { contains: query.keyword, mode: 'insensitive' } },
+      ];
     }
 
     // 多选枚举筛选：数组列用 hasSome（命中任一值即匹配），标量列用 in
@@ -112,6 +135,58 @@ export class OrdersService {
     return { items, total, page, pageSize };
   }
 
+  /**
+   * 总览统计（GET /orders/stats）：四个统计卡一次查询返回。
+   * 所有条件强制带 userId（多租户隔离红线）。
+   * 东八区本月 1 日 00:00 转 UTC：先取 UTC+8 下的年月，再用 Date.UTC - 8h 还原，
+   * 不依赖服务器时区（Render 上服务器是 UTC，本地是东八区，结果必须一致）。
+   */
+  async stats(userId: string): Promise<OrderStats> {
+    const now = new Date();
+    const cstNow = new Date(now.getTime() + 8 * 60 * 60 * 1000);
+    const monthStartUtc = new Date(
+      Date.UTC(cstNow.getUTCFullYear(), cstNow.getUTCMonth(), 1) - 8 * 60 * 60 * 1000,
+    );
+
+    const [inProgress, monthNew, pendingAgg, settledRows] = await Promise.all([
+      this.prisma.client.order.count({
+        where: {
+          userId,
+          deletedAt: null,
+          status: { notIn: [OrderStatus.CANCELED, OrderStatus.PAID_OFF] },
+        },
+      }),
+      this.prisma.client.order.count({
+        where: { userId, deletedAt: null, createdAt: { gte: monthStartUtc } },
+      }),
+      this.prisma.client.order.aggregate({
+        where: { userId, deletedAt: null, settlementStatus: SettlementStatus.UNSETTLED },
+        _sum: { amount: true },
+      }),
+      // 已结清金额按「实收金额」统计，不能用约定报价：回款时填的 receivedAmount 才是实际到账。
+      // 手动把结算状态改成已结清 / 存量数据没有实收金额（null）时，回退用约定报价 amount 兜底，避免漏统计。
+      this.prisma.client.order.findMany({
+        where: { userId, deletedAt: null, settlementStatus: SettlementStatus.SETTLED },
+        select: { amount: true, receivedAmount: true },
+      }),
+    ]);
+
+    const formatSum = (sum: { amount: Prisma.Decimal | null }): string =>
+      sum.amount ? sum.amount.toFixed(2) : '0.00';
+
+    const settledAmount = settledRows.reduce(
+      (sum, row) => sum + Number(row.receivedAmount ?? row.amount ?? 0),
+      0,
+    );
+
+    return {
+      inProgress,
+      monthNew,
+      pendingAmount: formatSum(pendingAgg._sum),
+      settledAmount: settledAmount.toFixed(2),
+    };
+  }
+
   /** 新建商单：状态固定为洽谈，结算状态默认未结算 */
   async create(userId: string, dto: CreateOrderDto): Promise<Order> {
     const { platforms, isExclusive, exclusiveStart, exclusiveEnd } = dto;
@@ -124,13 +199,14 @@ export class OrdersService {
       data: {
         userId,
         brandName: dto.brandName,
+        name: dto.name ?? null,
         orderNo: dto.orderNo ?? null,
-        bloggerName: dto.bloggerName ?? null,
-        contactName: dto.contactName ?? null,
-        contactWechat: dto.contactWechat ?? null,
+        contact: dto.contact ?? null,
         platform: platforms,
         brief: dto.brief ?? null,
         amount: dto.orderType === OrderType.EXCHANGE ? null : (dto.amount ?? null),
+        // 实收金额选填（部分结算可先填定金）；置换单不收钱恒 null
+        receivedAmount: dto.orderType === OrderType.EXCHANGE ? null : (dto.receivedAmount ?? null),
         orderType: dto.orderType,
         status: OrderStatus.NEGOTIATING,
         settlementStatus: dto.settlementStatus ?? SettlementStatus.UNSETTLED,
@@ -176,10 +252,9 @@ export class OrdersService {
 
     const data: Prisma.OrderUpdateInput = {};
     if (dto.brandName !== undefined) data.brandName = dto.brandName;
+    if (dto.name !== undefined) data.name = dto.name ?? null;
     if (dto.orderNo !== undefined) data.orderNo = dto.orderNo ?? null;
-    if (dto.bloggerName !== undefined) data.bloggerName = dto.bloggerName ?? null;
-    if (dto.contactName !== undefined) data.contactName = dto.contactName ?? null;
-    if (dto.contactWechat !== undefined) data.contactWechat = dto.contactWechat ?? null;
+    if (dto.contact !== undefined) data.contact = dto.contact ?? null;
     if (dto.platforms !== undefined) data.platform = dto.platforms;
     if (dto.brief !== undefined) data.brief = dto.brief ?? null;
     if (dto.deliveryDeadline !== undefined) data.deliveryDeadline = dto.deliveryDeadline ?? null;
@@ -191,11 +266,17 @@ export class OrdersService {
     }
     if (dto.tags !== undefined) data.tags = dto.tags;
     if (dto.amount !== undefined) data.amount = nextType === OrderType.EXCHANGE ? null : dto.amount;
+    // 实收金额可独立编辑（如后续补记定金/尾款）；置换单恒 null
+    if (dto.receivedAmount !== undefined) {
+      data.receivedAmount = nextType === OrderType.EXCHANGE ? null : dto.receivedAmount;
+    }
     if (dto.orderType !== undefined) {
       data.orderType = dto.orderType;
       data.amount = dto.orderType === OrderType.EXCHANGE ? null : (dto.amount ?? null);
       // 类型切到置换：报价类型一并清空（置换单不填报价类型）
       data.priceType = dto.orderType === OrderType.EXCHANGE ? null : (dto.priceType ?? null);
+      // 类型切到置换：实收金额一并清空（置换单不涉及收付款）
+      if (dto.orderType === OrderType.EXCHANGE) data.receivedAmount = null;
     }
     if (dto.isExclusive !== undefined) {
       data.isExclusive = dto.isExclusive;
@@ -207,7 +288,7 @@ export class OrdersService {
     if (dto.exclusiveStart !== undefined) data.exclusiveStart = dto.exclusiveStart ?? null;
     if (dto.exclusiveEnd !== undefined) data.exclusiveEnd = dto.exclusiveEnd ?? null;
 
-    await this.prisma.client.order.updateMany({ where: { id, userId }, data });
+    await this.prisma.client.order.updateMany({ where: { id, userId, deletedAt: null }, data });
     return this.findOwned(userId, id);
   }
 
@@ -234,22 +315,40 @@ export class OrdersService {
       throw new BadRequestException('置换单已验收完成，不可再流转');
     }
 
-    await this.prisma.client.order.updateMany({ where: { id, userId }, data: { status: next } });
+    // 流转到回款（终态）：必须填实收金额，并同步把结算状态置为「已结清」。
+    // 实收金额 = 实际到账金额，可能与约定报价不同（扣点/议价等）；不填则拒绝，防止漏记。
+    const data: Prisma.OrderUpdateInput = { status: next };
+    if (next === OrderStatus.PAID_OFF) {
+      if (dto.receivedAmount === undefined || dto.receivedAmount === '') {
+        throw new BadRequestException('确认回款需填写实收金额');
+      }
+      data.receivedAmount = dto.receivedAmount;
+      data.settlementStatus = SettlementStatus.SETTLED;
+    }
+
+    await this.prisma.client.order.updateMany({ where: { id, userId, deletedAt: null }, data });
     return this.findOwned(userId, id);
   }
 
-  /** 删除商单（DB 级联删除样品与作品绑定） */
+  /**
+   * 删除商单（软删除）：只打 deletedAt 标记不物理删除，出问题可在数据库把 deletedAt 置回 null 恢复。
+   * 注意：已不再触发 DB 级联删除样品/作品绑定（关联数据随商单一起被软删除过滤掉）。
+   * 恢复方式：UPDATE "Order" SET "deletedAt" = NULL WHERE id = '<订单 id>'。
+   */
   async remove(userId: string, id: string): Promise<void> {
-    const result = await this.prisma.client.order.deleteMany({ where: { id, userId } });
+    const result = await this.prisma.client.order.updateMany({
+      where: { id, userId, deletedAt: null },
+      data: { deletedAt: new Date() },
+    });
     if (result.count === 0) {
       throw new NotFoundException('商单不存在');
     }
   }
 
-  /** 归属校验：商单必须属于当前用户，否则 404 */
+  /** 归属校验：商单必须属于当前用户且未被软删除，否则 404 */
   private async findOwned(userId: string, id: string): Promise<Order> {
     const order = await this.prisma.client.order.findFirst({
-      where: { id, userId },
+      where: { id, userId, deletedAt: null },
       include: { samples: true },
     });
     if (!order) {

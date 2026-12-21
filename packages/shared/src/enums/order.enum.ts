@@ -35,18 +35,30 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   [OrderStatus.CANCELED]: '取消',
 };
 
-/** 商单发布平台（多选，一个商单可要求多平台分发） */
+/** 商单发布平台（多选，一个商单可要求多平台分发）；DB 存 String，新增枚举值零迁移 */
 export enum OrderPlatform {
   DOUYIN = 'DOUYIN',
+  KUAISHOU = 'KUAISHOU',
   XIAOHONGSHU = 'XIAOHONGSHU',
   VIDEOHAO = 'VIDEOHAO',
+  WEIBO = 'WEIBO',
+  BILIBILI = 'BILIBILI',
+  ZHIHU = 'ZHIHU',
+  TOUTIAO = 'TOUTIAO',
+  XIGUA = 'XIGUA',
   OTHER = 'OTHER',
 }
 
 export const ORDER_PLATFORM_LABELS: Record<OrderPlatform, string> = {
   [OrderPlatform.DOUYIN]: '抖音',
+  [OrderPlatform.KUAISHOU]: '快手',
   [OrderPlatform.XIAOHONGSHU]: '小红书',
   [OrderPlatform.VIDEOHAO]: '视频号',
+  [OrderPlatform.WEIBO]: '微博',
+  [OrderPlatform.BILIBILI]: '哔哩哔哩',
+  [OrderPlatform.ZHIHU]: '知乎',
+  [OrderPlatform.TOUTIAO]: '今日头条',
+  [OrderPlatform.XIGUA]: '西瓜视频',
   [OrderPlatform.OTHER]: '其他',
 };
 
