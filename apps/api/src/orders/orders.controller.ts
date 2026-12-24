@@ -48,6 +48,13 @@ export class OrdersController {
     return this.ordersService.stats(user.userId);
   }
 
+  // 注意：tags 路由同样必须声明在 @Get(':id') 之前，否则 'tags' 会被 :id 动态参数匹配走
+  @Get('tags')
+  @ApiOperation({ summary: '全量自定义标签池（筛选下拉选项数据源）' })
+  listTags(@CurrentUser() user: JwtUser) {
+    return this.ordersService.listTags(user.userId);
+  }
+
   @Post()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '新建商单（状态固定为洽谈）' })

@@ -12,4 +12,11 @@ export default [
   },
   ...pluginVue.configs['flat/essential'],
   ...vueTsEslintConfig(),
+  {
+    name: 'app/rules',
+    rules: {
+      // 下划线前缀参数 = 故意占位的未使用参数（如 SamplesView 的空壳方法，接实现时补用）
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
+  },
 ];

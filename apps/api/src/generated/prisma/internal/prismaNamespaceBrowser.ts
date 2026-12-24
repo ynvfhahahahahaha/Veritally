@@ -131,11 +131,16 @@ export const SampleScalarFieldEnum = {
   orderId: 'orderId',
   sampleName: 'sampleName',
   estimateCost: 'estimateCost',
+  needReturn: 'needReturn',
   receiveTime: 'receiveTime',
   sendTime: 'sendTime',
+  trackingNo: 'trackingNo',
+  returnTime: 'returnTime',
+  returnTrackingNo: 'returnTrackingNo',
   requirement: 'requirement',
   status: 'status',
   remark: 'remark',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

@@ -40,11 +40,16 @@ export type SampleMinAggregateOutputType = {
   orderId: string | null
   sampleName: string | null
   estimateCost: runtime.Decimal | null
+  needReturn: boolean | null
   receiveTime: Date | null
   sendTime: Date | null
+  trackingNo: string | null
+  returnTime: Date | null
+  returnTrackingNo: string | null
   requirement: string | null
   status: string | null
   remark: string | null
+  deletedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -55,11 +60,16 @@ export type SampleMaxAggregateOutputType = {
   orderId: string | null
   sampleName: string | null
   estimateCost: runtime.Decimal | null
+  needReturn: boolean | null
   receiveTime: Date | null
   sendTime: Date | null
+  trackingNo: string | null
+  returnTime: Date | null
+  returnTrackingNo: string | null
   requirement: string | null
   status: string | null
   remark: string | null
+  deletedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -70,11 +80,16 @@ export type SampleCountAggregateOutputType = {
   orderId: number
   sampleName: number
   estimateCost: number
+  needReturn: number
   receiveTime: number
   sendTime: number
+  trackingNo: number
+  returnTime: number
+  returnTrackingNo: number
   requirement: number
   status: number
   remark: number
+  deletedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -95,11 +110,16 @@ export type SampleMinAggregateInputType = {
   orderId?: true
   sampleName?: true
   estimateCost?: true
+  needReturn?: true
   receiveTime?: true
   sendTime?: true
+  trackingNo?: true
+  returnTime?: true
+  returnTrackingNo?: true
   requirement?: true
   status?: true
   remark?: true
+  deletedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -110,11 +130,16 @@ export type SampleMaxAggregateInputType = {
   orderId?: true
   sampleName?: true
   estimateCost?: true
+  needReturn?: true
   receiveTime?: true
   sendTime?: true
+  trackingNo?: true
+  returnTime?: true
+  returnTrackingNo?: true
   requirement?: true
   status?: true
   remark?: true
+  deletedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -125,11 +150,16 @@ export type SampleCountAggregateInputType = {
   orderId?: true
   sampleName?: true
   estimateCost?: true
+  needReturn?: true
   receiveTime?: true
   sendTime?: true
+  trackingNo?: true
+  returnTime?: true
+  returnTrackingNo?: true
   requirement?: true
   status?: true
   remark?: true
+  deletedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -227,11 +257,16 @@ export type SampleGroupByOutputType = {
   orderId: string
   sampleName: string
   estimateCost: runtime.Decimal | null
+  needReturn: boolean
   receiveTime: Date | null
   sendTime: Date | null
+  trackingNo: string | null
+  returnTime: Date | null
+  returnTrackingNo: string | null
   requirement: string | null
   status: string
   remark: string | null
+  deletedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: SampleCountAggregateOutputType | null
@@ -265,11 +300,16 @@ export type SampleWhereInput = {
   orderId?: Prisma.StringFilter<"Sample"> | string
   sampleName?: Prisma.StringFilter<"Sample"> | string
   estimateCost?: Prisma.DecimalNullableFilter<"Sample"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: Prisma.BoolFilter<"Sample"> | boolean
   receiveTime?: Prisma.DateTimeNullableFilter<"Sample"> | Date | string | null
   sendTime?: Prisma.DateTimeNullableFilter<"Sample"> | Date | string | null
+  trackingNo?: Prisma.StringNullableFilter<"Sample"> | string | null
+  returnTime?: Prisma.DateTimeNullableFilter<"Sample"> | Date | string | null
+  returnTrackingNo?: Prisma.StringNullableFilter<"Sample"> | string | null
   requirement?: Prisma.StringNullableFilter<"Sample"> | string | null
   status?: Prisma.StringFilter<"Sample"> | string
   remark?: Prisma.StringNullableFilter<"Sample"> | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"Sample"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Sample"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Sample"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -283,11 +323,16 @@ export type SampleOrderByWithRelationInput = {
   orderId?: Prisma.SortOrder
   sampleName?: Prisma.SortOrder
   estimateCost?: Prisma.SortOrderInput | Prisma.SortOrder
+  needReturn?: Prisma.SortOrder
   receiveTime?: Prisma.SortOrderInput | Prisma.SortOrder
   sendTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  trackingNo?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnTrackingNo?: Prisma.SortOrderInput | Prisma.SortOrder
   requirement?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   remark?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -304,11 +349,16 @@ export type SampleWhereUniqueInput = Prisma.AtLeast<{
   orderId?: Prisma.StringFilter<"Sample"> | string
   sampleName?: Prisma.StringFilter<"Sample"> | string
   estimateCost?: Prisma.DecimalNullableFilter<"Sample"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: Prisma.BoolFilter<"Sample"> | boolean
   receiveTime?: Prisma.DateTimeNullableFilter<"Sample"> | Date | string | null
   sendTime?: Prisma.DateTimeNullableFilter<"Sample"> | Date | string | null
+  trackingNo?: Prisma.StringNullableFilter<"Sample"> | string | null
+  returnTime?: Prisma.DateTimeNullableFilter<"Sample"> | Date | string | null
+  returnTrackingNo?: Prisma.StringNullableFilter<"Sample"> | string | null
   requirement?: Prisma.StringNullableFilter<"Sample"> | string | null
   status?: Prisma.StringFilter<"Sample"> | string
   remark?: Prisma.StringNullableFilter<"Sample"> | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"Sample"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Sample"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Sample"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -322,11 +372,16 @@ export type SampleOrderByWithAggregationInput = {
   orderId?: Prisma.SortOrder
   sampleName?: Prisma.SortOrder
   estimateCost?: Prisma.SortOrderInput | Prisma.SortOrder
+  needReturn?: Prisma.SortOrder
   receiveTime?: Prisma.SortOrderInput | Prisma.SortOrder
   sendTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  trackingNo?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnTrackingNo?: Prisma.SortOrderInput | Prisma.SortOrder
   requirement?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   remark?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.SampleCountOrderByAggregateInput
@@ -345,11 +400,16 @@ export type SampleScalarWhereWithAggregatesInput = {
   orderId?: Prisma.StringWithAggregatesFilter<"Sample"> | string
   sampleName?: Prisma.StringWithAggregatesFilter<"Sample"> | string
   estimateCost?: Prisma.DecimalNullableWithAggregatesFilter<"Sample"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: Prisma.BoolWithAggregatesFilter<"Sample"> | boolean
   receiveTime?: Prisma.DateTimeNullableWithAggregatesFilter<"Sample"> | Date | string | null
   sendTime?: Prisma.DateTimeNullableWithAggregatesFilter<"Sample"> | Date | string | null
+  trackingNo?: Prisma.StringNullableWithAggregatesFilter<"Sample"> | string | null
+  returnTime?: Prisma.DateTimeNullableWithAggregatesFilter<"Sample"> | Date | string | null
+  returnTrackingNo?: Prisma.StringNullableWithAggregatesFilter<"Sample"> | string | null
   requirement?: Prisma.StringNullableWithAggregatesFilter<"Sample"> | string | null
   status?: Prisma.StringWithAggregatesFilter<"Sample"> | string
   remark?: Prisma.StringNullableWithAggregatesFilter<"Sample"> | string | null
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Sample"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Sample"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Sample"> | Date | string
 }
@@ -358,11 +418,16 @@ export type SampleCreateInput = {
   id?: string
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: boolean
   receiveTime?: Date | string | null
   sendTime?: Date | string | null
+  trackingNo?: string | null
+  returnTime?: Date | string | null
+  returnTrackingNo?: string | null
   requirement?: string | null
   status: string
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSamplesInput
@@ -376,11 +441,16 @@ export type SampleUncheckedCreateInput = {
   orderId: string
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: boolean
   receiveTime?: Date | string | null
   sendTime?: Date | string | null
+  trackingNo?: string | null
+  returnTime?: Date | string | null
+  returnTrackingNo?: string | null
   requirement?: string | null
   status: string
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   contents?: Prisma.ContentSampleUncheckedCreateNestedManyWithoutSampleInput
@@ -390,11 +460,16 @@ export type SampleUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnTrackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSamplesNestedInput
@@ -408,11 +483,16 @@ export type SampleUncheckedUpdateInput = {
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnTrackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contents?: Prisma.ContentSampleUncheckedUpdateManyWithoutSampleNestedInput
@@ -424,11 +504,16 @@ export type SampleCreateManyInput = {
   orderId: string
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: boolean
   receiveTime?: Date | string | null
   sendTime?: Date | string | null
+  trackingNo?: string | null
+  returnTime?: Date | string | null
+  returnTrackingNo?: string | null
   requirement?: string | null
   status: string
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -437,11 +522,16 @@ export type SampleUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnTrackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -452,11 +542,16 @@ export type SampleUncheckedUpdateManyInput = {
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnTrackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -477,11 +572,16 @@ export type SampleCountOrderByAggregateInput = {
   orderId?: Prisma.SortOrder
   sampleName?: Prisma.SortOrder
   estimateCost?: Prisma.SortOrder
+  needReturn?: Prisma.SortOrder
   receiveTime?: Prisma.SortOrder
   sendTime?: Prisma.SortOrder
+  trackingNo?: Prisma.SortOrder
+  returnTime?: Prisma.SortOrder
+  returnTrackingNo?: Prisma.SortOrder
   requirement?: Prisma.SortOrder
   status?: Prisma.SortOrder
   remark?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -496,11 +596,16 @@ export type SampleMaxOrderByAggregateInput = {
   orderId?: Prisma.SortOrder
   sampleName?: Prisma.SortOrder
   estimateCost?: Prisma.SortOrder
+  needReturn?: Prisma.SortOrder
   receiveTime?: Prisma.SortOrder
   sendTime?: Prisma.SortOrder
+  trackingNo?: Prisma.SortOrder
+  returnTime?: Prisma.SortOrder
+  returnTrackingNo?: Prisma.SortOrder
   requirement?: Prisma.SortOrder
   status?: Prisma.SortOrder
   remark?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -511,11 +616,16 @@ export type SampleMinOrderByAggregateInput = {
   orderId?: Prisma.SortOrder
   sampleName?: Prisma.SortOrder
   estimateCost?: Prisma.SortOrder
+  needReturn?: Prisma.SortOrder
   receiveTime?: Prisma.SortOrder
   sendTime?: Prisma.SortOrder
+  trackingNo?: Prisma.SortOrder
+  returnTime?: Prisma.SortOrder
+  returnTrackingNo?: Prisma.SortOrder
   requirement?: Prisma.SortOrder
   status?: Prisma.SortOrder
   remark?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -569,6 +679,10 @@ export type SampleUncheckedUpdateManyWithoutUserNestedInput = {
   update?: Prisma.SampleUpdateWithWhereUniqueWithoutUserInput | Prisma.SampleUpdateWithWhereUniqueWithoutUserInput[]
   updateMany?: Prisma.SampleUpdateManyWithWhereWithoutUserInput | Prisma.SampleUpdateManyWithWhereWithoutUserInput[]
   deleteMany?: Prisma.SampleScalarWhereInput | Prisma.SampleScalarWhereInput[]
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
@@ -635,11 +749,16 @@ export type SampleCreateWithoutUserInput = {
   id?: string
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: boolean
   receiveTime?: Date | string | null
   sendTime?: Date | string | null
+  trackingNo?: string | null
+  returnTime?: Date | string | null
+  returnTrackingNo?: string | null
   requirement?: string | null
   status: string
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutSamplesInput
@@ -651,11 +770,16 @@ export type SampleUncheckedCreateWithoutUserInput = {
   orderId: string
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: boolean
   receiveTime?: Date | string | null
   sendTime?: Date | string | null
+  trackingNo?: string | null
+  returnTime?: Date | string | null
+  returnTrackingNo?: string | null
   requirement?: string | null
   status: string
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   contents?: Prisma.ContentSampleUncheckedCreateNestedManyWithoutSampleInput
@@ -696,11 +820,16 @@ export type SampleScalarWhereInput = {
   orderId?: Prisma.StringFilter<"Sample"> | string
   sampleName?: Prisma.StringFilter<"Sample"> | string
   estimateCost?: Prisma.DecimalNullableFilter<"Sample"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: Prisma.BoolFilter<"Sample"> | boolean
   receiveTime?: Prisma.DateTimeNullableFilter<"Sample"> | Date | string | null
   sendTime?: Prisma.DateTimeNullableFilter<"Sample"> | Date | string | null
+  trackingNo?: Prisma.StringNullableFilter<"Sample"> | string | null
+  returnTime?: Prisma.DateTimeNullableFilter<"Sample"> | Date | string | null
+  returnTrackingNo?: Prisma.StringNullableFilter<"Sample"> | string | null
   requirement?: Prisma.StringNullableFilter<"Sample"> | string | null
   status?: Prisma.StringFilter<"Sample"> | string
   remark?: Prisma.StringNullableFilter<"Sample"> | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"Sample"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Sample"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Sample"> | Date | string
 }
@@ -709,11 +838,16 @@ export type SampleCreateWithoutOrderInput = {
   id?: string
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: boolean
   receiveTime?: Date | string | null
   sendTime?: Date | string | null
+  trackingNo?: string | null
+  returnTime?: Date | string | null
+  returnTrackingNo?: string | null
   requirement?: string | null
   status: string
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSamplesInput
@@ -725,11 +859,16 @@ export type SampleUncheckedCreateWithoutOrderInput = {
   userId: string
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: boolean
   receiveTime?: Date | string | null
   sendTime?: Date | string | null
+  trackingNo?: string | null
+  returnTime?: Date | string | null
+  returnTrackingNo?: string | null
   requirement?: string | null
   status: string
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   contents?: Prisma.ContentSampleUncheckedCreateNestedManyWithoutSampleInput
@@ -765,11 +904,16 @@ export type SampleCreateWithoutContentsInput = {
   id?: string
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: boolean
   receiveTime?: Date | string | null
   sendTime?: Date | string | null
+  trackingNo?: string | null
+  returnTime?: Date | string | null
+  returnTrackingNo?: string | null
   requirement?: string | null
   status: string
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSamplesInput
@@ -782,11 +926,16 @@ export type SampleUncheckedCreateWithoutContentsInput = {
   orderId: string
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: boolean
   receiveTime?: Date | string | null
   sendTime?: Date | string | null
+  trackingNo?: string | null
+  returnTime?: Date | string | null
+  returnTrackingNo?: string | null
   requirement?: string | null
   status: string
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -811,11 +960,16 @@ export type SampleUpdateWithoutContentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnTrackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSamplesNestedInput
@@ -828,11 +982,16 @@ export type SampleUncheckedUpdateWithoutContentsInput = {
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnTrackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -842,11 +1001,16 @@ export type SampleCreateManyUserInput = {
   orderId: string
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: boolean
   receiveTime?: Date | string | null
   sendTime?: Date | string | null
+  trackingNo?: string | null
+  returnTime?: Date | string | null
+  returnTrackingNo?: string | null
   requirement?: string | null
   status: string
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -855,11 +1019,16 @@ export type SampleUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnTrackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutSamplesNestedInput
@@ -871,11 +1040,16 @@ export type SampleUncheckedUpdateWithoutUserInput = {
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnTrackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contents?: Prisma.ContentSampleUncheckedUpdateManyWithoutSampleNestedInput
@@ -886,11 +1060,16 @@ export type SampleUncheckedUpdateManyWithoutUserInput = {
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnTrackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -900,11 +1079,16 @@ export type SampleCreateManyOrderInput = {
   userId: string
   sampleName: string
   estimateCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: boolean
   receiveTime?: Date | string | null
   sendTime?: Date | string | null
+  trackingNo?: string | null
+  returnTime?: Date | string | null
+  returnTrackingNo?: string | null
   requirement?: string | null
   status: string
   remark?: string | null
+  deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -913,11 +1097,16 @@ export type SampleUpdateWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnTrackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSamplesNestedInput
@@ -929,11 +1118,16 @@ export type SampleUncheckedUpdateWithoutOrderInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnTrackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contents?: Prisma.ContentSampleUncheckedUpdateManyWithoutSampleNestedInput
@@ -944,11 +1138,16 @@ export type SampleUncheckedUpdateManyWithoutOrderInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   sampleName?: Prisma.StringFieldUpdateOperationsInput | string
   estimateCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  needReturn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   receiveTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sendTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnTrackingNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requirement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -990,11 +1189,16 @@ export type SampleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   orderId?: boolean
   sampleName?: boolean
   estimateCost?: boolean
+  needReturn?: boolean
   receiveTime?: boolean
   sendTime?: boolean
+  trackingNo?: boolean
+  returnTime?: boolean
+  returnTrackingNo?: boolean
   requirement?: boolean
   status?: boolean
   remark?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1009,11 +1213,16 @@ export type SampleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   orderId?: boolean
   sampleName?: boolean
   estimateCost?: boolean
+  needReturn?: boolean
   receiveTime?: boolean
   sendTime?: boolean
+  trackingNo?: boolean
+  returnTime?: boolean
+  returnTrackingNo?: boolean
   requirement?: boolean
   status?: boolean
   remark?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1026,11 +1235,16 @@ export type SampleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   orderId?: boolean
   sampleName?: boolean
   estimateCost?: boolean
+  needReturn?: boolean
   receiveTime?: boolean
   sendTime?: boolean
+  trackingNo?: boolean
+  returnTime?: boolean
+  returnTrackingNo?: boolean
   requirement?: boolean
   status?: boolean
   remark?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1043,16 +1257,21 @@ export type SampleSelectScalar = {
   orderId?: boolean
   sampleName?: boolean
   estimateCost?: boolean
+  needReturn?: boolean
   receiveTime?: boolean
   sendTime?: boolean
+  trackingNo?: boolean
+  returnTime?: boolean
+  returnTrackingNo?: boolean
   requirement?: boolean
   status?: boolean
   remark?: boolean
+  deletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SampleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "orderId" | "sampleName" | "estimateCost" | "receiveTime" | "sendTime" | "requirement" | "status" | "remark" | "createdAt" | "updatedAt", ExtArgs["result"]["sample"]>
+export type SampleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "orderId" | "sampleName" | "estimateCost" | "needReturn" | "receiveTime" | "sendTime" | "trackingNo" | "returnTime" | "returnTrackingNo" | "requirement" | "status" | "remark" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["sample"]>
 export type SampleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
@@ -1081,11 +1300,16 @@ export type $SamplePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     orderId: string
     sampleName: string
     estimateCost: runtime.Decimal | null
+    needReturn: boolean
     receiveTime: Date | null
     sendTime: Date | null
+    trackingNo: string | null
+    returnTime: Date | null
+    returnTrackingNo: string | null
     requirement: string | null
     status: string
     remark: string | null
+    deletedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["sample"]>
@@ -1519,11 +1743,16 @@ export interface SampleFieldRefs {
   readonly orderId: Prisma.FieldRef<"Sample", 'String'>
   readonly sampleName: Prisma.FieldRef<"Sample", 'String'>
   readonly estimateCost: Prisma.FieldRef<"Sample", 'Decimal'>
+  readonly needReturn: Prisma.FieldRef<"Sample", 'Boolean'>
   readonly receiveTime: Prisma.FieldRef<"Sample", 'DateTime'>
   readonly sendTime: Prisma.FieldRef<"Sample", 'DateTime'>
+  readonly trackingNo: Prisma.FieldRef<"Sample", 'String'>
+  readonly returnTime: Prisma.FieldRef<"Sample", 'DateTime'>
+  readonly returnTrackingNo: Prisma.FieldRef<"Sample", 'String'>
   readonly requirement: Prisma.FieldRef<"Sample", 'String'>
   readonly status: Prisma.FieldRef<"Sample", 'String'>
   readonly remark: Prisma.FieldRef<"Sample", 'String'>
+  readonly deletedAt: Prisma.FieldRef<"Sample", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Sample", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Sample", 'DateTime'>
 }

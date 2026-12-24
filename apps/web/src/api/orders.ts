@@ -134,6 +134,10 @@ export const orderApi = {
   stats(): Promise<OrderStats> {
     return get<OrderStats>('/orders/stats');
   },
+  /** 全量自定义标签池（筛选下拉选项；来源全库而非当前页列表，与筛选条件互不影响） */
+  listTags(): Promise<{ tags: string[] }> {
+    return get<{ tags: string[] }>('/orders/tags');
+  },
   detail(id: string): Promise<OrderDetail> {
     return get<OrderDetail>(`/orders/${id}`);
   },

@@ -187,6 +187,24 @@ export class OrdersService {
     };
   }
 
+  /**
+   * 全量自定义标签池（列表页标签筛选下拉的选项数据源）。
+   * 必须查全库而不是查当前页/当前筛选结果——筛选选项池和筛选条件互相独立，
+   * 否则翻页未覆盖的商单、被其他条件过滤掉的商单上的标签永远不会出现。
+   * 软删除商单的标签不进入选项；排序按中文 locale 保证下拉展示稳定。
+   */
+  async listTags(userId: string): Promise<{ tags: string[] }> {
+    const rows = await this.prisma.client.order.findMany({
+      where: { userId, deletedAt: null },
+      select: { tags: true },
+    });
+    const set = new Set<string>();
+    for (const row of rows) {
+      for (const tag of row.tags) set.add(tag);
+    }
+    return { tags: [...set].sort((a, b) => a.localeCompare(b, 'zh-CN')) };
+  }
+
   /** 新建商单：状态固定为洽谈，结算状态默认未结算 */
   async create(userId: string, dto: CreateOrderDto): Promise<Order> {
     const { platforms, isExclusive, exclusiveStart, exclusiveEnd } = dto;

@@ -85,13 +85,18 @@ function animateStats(next: OrderStats): void {
     pendingAmount: Number(next.pendingAmount),
     settledAmount: Number(next.settledAmount),
   };
+  // 结束旧动画
   cancelAnimationFrame(statsRaf);
+  //   `reducedMotion` 一般是读取系统 “减弱动画” 设置（无障碍）。
+  // 用户关掉动画偏好时，直接赋值，跳过滚动效果，立刻变成目标数字
   if (reducedMotion) {
     Object.assign(displayStats, targets);
     return;
   }
+  // 开始新动画
   const start = { ...displayStats };
   const duration = 500;
+  // **高精度时间戳**：用于计算动画进度，避免帧率不一致导致的动画不一致
   const startAt = performance.now();
   const tick = (now: number): void => {
     const progress = Math.min((now - startAt) / duration, 1);
@@ -215,7 +220,7 @@ function createDefaultFilters(): FilterState {
 const filters = reactive<FilterState>(createDefaultFilters());
 /** 「更多筛选」折叠面板展开状态 */
 const filterExpanded = ref(false);
-/** 全量自定义标签池（跨多次查询累积去重，筛选结果变化时标签选项不减少） */
+/** 全量自定义标签池（筛选下拉选项）：来源为后端 GET /orders/tags 全库查询，与分页/筛选条件互不影响 */
 const allTags = ref<string[]>([]);
 /** 列表分页状态：total 由后端返回；日历视图不分页（全量取数，与分页状态互不影响） */
 const pagination = reactive({ page: 1, pageSize: 10, total: 0 });
@@ -249,13 +254,17 @@ function buildParams(): OrderListParams {
   return params;
 }
 
-/** 累积收集商单的自定义标签到标签池（Set 去重后整体替换，保证响应式更新） */
-function collectTags(list: OrderItem[]): void {
-  const set = new Set(allTags.value);
-  for (const order of list) {
-    for (const tag of order.tags) set.add(tag);
+/**
+ * 拉取全量自定义标签池（筛选下拉选项）。
+ * 不能从当前列表收集（分页只覆盖当前页、筛选会过滤掉其他商单），必须走后端全库查询。
+ */
+async function fetchTags(): Promise<void> {
+  try {
+    const res = await orderApi.listTags();
+    allTags.value = res.tags;
+  } catch (error) {
+    ElMessage.error((error as Error).message);
   }
-  allTags.value = [...set];
 }
 
 /** 重置筛选并重新查询（筛选变化后回到第一页，否则可能落在超出新结果集页数的空页） */
@@ -328,23 +337,28 @@ const SETTLEMENT_STATUS_TAG: Record<SettlementStatus, string> = {
 };
 
 /**
- * 拉取商单：带当前筛选条件，并累积标签池（列表/日历共用同一数据源，筛选后两视图同步）。
+ * 拉取商单：带当前筛选条件（列表/日历共用同一数据源，筛选后两视图同步）。
  * 分页只作用于列表视图——日历色条需要全量数据（跨月排期），切换视图时重新取数。
  */
 async function fetchOrders(): Promise<void> {
+  // 正在加载中
   loading.value = true;
   try {
+    // 构建查询参数
     const params = buildParams();
+    // 如果是列表视图，添加分页参数
     if (viewMode.value === 'list') {
       params.page = pagination.page;
       params.pageSize = pagination.pageSize;
     }
+    // 查询商单列表接口
     const result = await orderApi.list(params);
+    // 更新商单列表
     orders.value = result.items;
+    // 列表的话还要更新分页信息
     if (viewMode.value === 'list') {
       pagination.total = result.total;
     }
-    collectTags(result.items);
   } catch (error) {
     ElMessage.error((error as Error).message);
   } finally {
@@ -357,10 +371,14 @@ function onPageChange(): void {
   void fetchOrders();
 }
 
-// 挂载时并行拉取列表与总览统计（统计不受筛选影响，只在数据变更后单独刷新）
+// 挂载时并行拉取列表、总览统计与全量标签池（统计与标签池不受筛选影响，只在数据变更后单独刷新）
 onMounted(() => {
+  // 查询商单列表
   void fetchOrders();
+  // 查询总览统计
   void fetchStats();
+  // 从接口获取所有的自定义标签池
+  void fetchTags();
 });
 
 // 切换列表/日历时同步 URL（replace 不产生历史，浏览器返回不会在视图间来回跳）
@@ -405,6 +423,7 @@ function deadlineWarn(order: OrderItem): DeadlineWarn {
 }
 
 function openCreate(): void {
+  // 新建时清空编辑订单
   editingOrder.value = null;
   dialogVisible.value = true;
 }
@@ -438,6 +457,8 @@ async function warnExclusiveConflicts(saved: OrderItem): Promise<void> {
 async function onSaved(saved: OrderItem, isEdit: boolean): Promise<void> {
   await fetchOrders();
   void fetchStats();
+  // 新建/编辑可能引入新标签，刷新全量标签池让筛选下拉立即可选
+  void fetchTags();
   void warnExclusiveConflicts(saved);
   if (!isEdit) {
     void router.push({ name: 'order-detail', params: { id: saved.id } });
@@ -505,6 +526,8 @@ async function handleDelete(order: OrderItem): Promise<void> {
     }
     await fetchOrders();
     void fetchStats();
+    // 删除的商单可能带着唯一标签，刷新全量标签池让该标签从筛选下拉消失
+    void fetchTags();
   } catch (error) {
     ElMessage.error((error as Error).message);
   }
@@ -602,12 +625,8 @@ function segmentTitle(order: OrderItem): string {
        数据来自 GET /orders/stats（全局口径，不受筛选条件影响）。
        动效（用户定稿）：错峰果冻回弹入场 + 指针左右 3D 倾斜跟随 + 数值卡 count-up + 数据变化数值弹跳 + 色点呼吸 -->
   <div class="overview-panel">
-    <div
-      class="overview-card"
-      style="--dot-color: #17b890; --stagger: 0ms"
-      @pointermove="handleCardPointer"
-      @pointerleave="handleCardLeave"
-    >
+    <div class="overview-card" style="--dot-color: #17b890; --stagger: 0ms" @pointermove="handleCardPointer"
+      @pointerleave="handleCardLeave">
       <span class="overview-label">
         <i class="overview-dot"></i>
         进行中
@@ -617,12 +636,8 @@ function segmentTitle(order: OrderItem): string {
         <span class="overview-unit">笔</span>
       </span>
     </div>
-    <div
-      class="overview-card"
-      style="--dot-color: #10b981; --stagger: 60ms"
-      @pointermove="handleCardPointer"
-      @pointerleave="handleCardLeave"
-    >
+    <div class="overview-card" style="--dot-color: #10b981; --stagger: 60ms" @pointermove="handleCardPointer"
+      @pointerleave="handleCardLeave">
       <span class="overview-label">
         <i class="overview-dot"></i>
         本月新签（{{ monthLabel }}）
@@ -632,12 +647,8 @@ function segmentTitle(order: OrderItem): string {
         <span class="overview-unit">笔</span>
       </span>
     </div>
-    <div
-      class="overview-card"
-      style="--dot-color: #f59e0b; --stagger: 120ms"
-      @pointermove="handleCardPointer"
-      @pointerleave="handleCardLeave"
-    >
+    <div class="overview-card" style="--dot-color: #f59e0b; --stagger: 120ms" @pointermove="handleCardPointer"
+      @pointerleave="handleCardLeave">
       <span class="overview-label">
         <i class="overview-dot"></i>
         待收款总额
@@ -646,12 +657,8 @@ function segmentTitle(order: OrderItem): string {
         {{ formatStatMoney(displayStats.pendingAmount) }}
       </span>
     </div>
-    <div
-      class="overview-card"
-      style="--dot-color: #0ea5a0; --stagger: 180ms"
-      @pointermove="handleCardPointer"
-      @pointerleave="handleCardLeave"
-    >
+    <div class="overview-card" style="--dot-color: #0ea5a0; --stagger: 180ms" @pointermove="handleCardPointer"
+      @pointerleave="handleCardLeave">
       <span class="overview-label">
         <i class="overview-dot"></i>
         已结清金额
@@ -671,8 +678,8 @@ function segmentTitle(order: OrderItem): string {
       <div class="filter-grid">
         <div class="filter-cell">
           <span class="filter-label">品牌 / 商单</span>
-          <el-input v-model="filters.keyword" placeholder="品牌名 / 商单名 / 单号模糊搜索" clearable
-            class="filter-control" @keyup.enter="fetchOrders" />
+          <el-input v-model="filters.keyword" placeholder="品牌名 / 商单名 / 单号模糊搜索" clearable class="filter-control"
+            @keyup.enter="fetchOrders" />
         </div>
         <div class="filter-cell">
           <span class="filter-label">平台</span>
@@ -696,11 +703,9 @@ function segmentTitle(order: OrderItem): string {
         <div class="filter-cell">
           <span class="filter-label">报价区间</span>
           <div class="filter-range-pair">
-            <el-input v-model="filters.amountMin" placeholder="最低" class="filter-number"
-              @keyup.enter="fetchOrders" />
+            <el-input v-model="filters.amountMin" placeholder="最低" class="filter-number" @keyup.enter="fetchOrders" />
             <span class="filter-sep">—</span>
-            <el-input v-model="filters.amountMax" placeholder="最高" class="filter-number"
-              @keyup.enter="fetchOrders" />
+            <el-input v-model="filters.amountMax" placeholder="最高" class="filter-number" @keyup.enter="fetchOrders" />
           </div>
         </div>
         <div class="filter-cell">
@@ -781,7 +786,8 @@ function segmentTitle(order: OrderItem): string {
       </div>
     </template>
 
-    <el-table v-if="viewMode === 'list'" :data="orders">
+    <!-- 行点击打开详情（row-click 返回 (row, column, event)，只需要 row；显式标注参数类型避免隐式 any） -->
+    <el-table v-if="viewMode === 'list'" :data="orders" @row-click="(row: OrderItem) => goDetail(row.id)">
       <!-- 品牌方 + 商单名合并为一列：上下两行堆叠（品牌方在上加粗加深，商单名在下次级样式，空则不显示）。
            列收窄到 min-width 130，超长单行省略（CSS ellipsis），鼠标悬停用 el-tooltip 显示完整文字 -->
       <el-table-column label="品牌方 / 商单名" min-width="130">
@@ -790,25 +796,21 @@ function segmentTitle(order: OrderItem): string {
             <el-tooltip :content="(row as OrderItem).brandName" placement="top" :show-after="200">
               <span class="brand-cell">{{ (row as OrderItem).brandName }}</span>
             </el-tooltip>
-            <el-tooltip
-              v-if="(row as OrderItem).name"
-              :content="(row as OrderItem).name ?? ''"
-              placement="top"
-              :show-after="200"
-            >
+            <el-tooltip v-if="(row as OrderItem).name" :content="(row as OrderItem).name ?? ''" placement="top"
+              :show-after="200">
               <span class="order-name-cell">{{ (row as OrderItem).name }}</span>
             </el-tooltip>
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="类型" width="120">
+      <el-table-column label="类型">
         <template #default="{ row }">
           <el-tag :type="ORDER_TYPE_TAG[row.orderType as OrderType]">
             {{ ORDER_TYPE_LABELS[row.orderType as OrderType] }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="平台" width="160">
+      <el-table-column label="平台">
         <template #default="{ row }">
           <!-- 平台标签按平台主题色着色：类名 platform-tag--<平台枚举小写>，配色见 scoped 样式 -->
           <el-tag v-for="platform in row.platform" :key="platform" class="platform-tag"
@@ -817,39 +819,39 @@ function segmentTitle(order: OrderItem): string {
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="状态" width="100">
+      <el-table-column label="状态">
         <template #default="{ row }">
           <el-tag :type="ORDER_STATUS_TAG[row.status as OrderStatus]">
             {{ ORDER_STATUS_LABELS[row.status as OrderStatus] }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="结算状态" width="100">
+      <el-table-column label="结算状态">
         <template #default="{ row }">
           <el-tag :type="SETTLEMENT_STATUS_TAG[row.settlementStatus as SettlementStatus]">
             {{ SETTLEMENT_STATUS_LABELS[row.settlementStatus as SettlementStatus] }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="内容形式" width="90">
+      <el-table-column label="内容形式">
         <template #default="{ row }">
           {{ (row as OrderItem).contentForm ? CONTENT_FORM_LABELS[(row as OrderItem).contentForm as ContentForm] : '—'
           }}
         </template>
       </el-table-column>
-      <el-table-column label="约定报价" width="120">
+      <el-table-column label="约定报价">
         <template #default="{ row }">
           <!-- 置换单商单金额恒为 null，显示「—」 -->
           {{ (row as OrderItem).orderType === OrderType.EXCHANGE ? '—' : formatMoney((row as OrderItem).amount) }}
         </template>
       </el-table-column>
-      <el-table-column label="实收金额" width="120">
+      <el-table-column label="实收金额">
         <template #default="{ row }">
           <!-- 实收金额仅确认回款时写入，未回款为 null，formatMoney 统一显示「—」 -->
           {{ formatMoney((row as OrderItem).receivedAmount) }}
         </template>
       </el-table-column>
-      <el-table-column prop="deliveryDeadline" label="交付截止" width="170" sortable>
+      <el-table-column prop="deliveryDeadline" label="交付截止" sortable>
         <template #default="{ row }">
           <span class="deadline-cell">
             {{ formatDay((row as OrderItem).deliveryDeadline) }}
@@ -862,25 +864,23 @@ function segmentTitle(order: OrderItem): string {
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="对接人" width="130" show-overflow-tooltip>
+      <el-table-column label="对接人" show-overflow-tooltip>
         <template #default="{ row }">
           {{ (row as OrderItem).contact || '—' }}
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="270" fixed="right">
+      <!-- 操作列按钮全部 @click.stop：阻止事件冒泡，避免触发行点击打开详情 -->
+      <el-table-column label="操作" width="220" fixed="right">
         <template #default="{ row }">
           <!-- 快捷流转按钮：按状态显示「接单/审稿/发布/验收/回款」，终态不显示 -->
           <el-button v-if="getNextStatus((row as OrderItem).status, (row as OrderItem).orderType)" link type="primary"
-            @click="handleAdvance(row as OrderItem)">
+            @click.stop="handleAdvance(row as OrderItem)">
             {{ getNextLabel((row as OrderItem).status, (row as OrderItem).orderType) }}
           </el-button>
-          <el-button link @click="goDetail((row as OrderItem).id)">
-            查看
-          </el-button>
-          <el-button link @click="openEdit(row as OrderItem)">
+          <el-button link @click.stop="openEdit(row as OrderItem)">
             编辑
           </el-button>
-          <el-button link type="danger" @click="handleDelete(row as OrderItem)">
+          <el-button link type="danger" @click.stop="handleDelete(row as OrderItem)">
             删除
           </el-button>
         </template>
@@ -1047,6 +1047,7 @@ function segmentTitle(order: OrderItem): string {
 
 /* 色点呼吸脉动 */
 @keyframes dot-breathe {
+
   0%,
   100% {
     opacity: 0.55;
@@ -1089,6 +1090,7 @@ function segmentTitle(order: OrderItem): string {
 
 /* 系统开启「减少动态效果」：关闭入场/悬停/呼吸/弹跳与过渡（JS 侧同时跳过 count-up 与指针变量） */
 @media (prefers-reduced-motion: reduce) {
+
   .overview-card,
   .overview-dot,
   .overview-value {
@@ -1203,6 +1205,11 @@ function segmentTitle(order: OrderItem): string {
 
 /* 表格品牌方 + 商单名合并列：两行堆叠，品牌方在上加粗加深重点突出，商单名在下次级样式；
    各自单行省略，mouse 悬停用原生 title 显示完整文本（不用列的 show-overflow-tooltip，双行结构检测不准） */
+/* 列表行可点击（点击整行打开详情）：手型光标提示可点 */
+.el-table :deep(.el-table__row) {
+  cursor: pointer;
+}
+
 .brand-stack {
   display: flex;
   flex-direction: column;

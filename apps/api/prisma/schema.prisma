@@ -84,11 +84,16 @@ model Sample {
   order        Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
   sampleName   String // 样品名称
   estimateCost Decimal?  @db.Decimal(10, 2) // 样品价值（市场价，置换台账口径；仅记录不进流水）
+  needReturn   Boolean   @default(true) // 是否需寄回（借拍 true / 赠拍 false）；默认 true，置换样品多数要寄回
   receiveTime  DateTime? // 收到样品时间
-  sendTime     DateTime? // 寄出时间
+  sendTime     DateTime? // 寄出时间（品牌→博主方向）
+  trackingNo   String? // 收货快递单号（品牌寄出方向，待收货阶段查物流用）
+  returnTime   DateTime? // 寄回时间（状态流转到 RETURNED 时缺省自动写当前时间）
+  returnTrackingNo String? // 寄回快递单号（寄回凭证，与品牌核对用）
   requirement  String? // 履约要求
   status       String // PENDING 待收货 | RECEIVED 已收货 | PRODUCED 已出片 | RETURNED 已退回 | KEPT 自留
   remark       String?
+  deletedAt    DateTime? // 软删除时间（null=正常；非空=软删除时间，沿用商单软删除约定）
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 

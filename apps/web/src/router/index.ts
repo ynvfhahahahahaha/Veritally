@@ -72,6 +72,12 @@ const router = createRouter({
           component: () => import('@/views/SamplesView.vue'),
           meta: { title: '样品管理' },
         },
+        {
+          path: 'samples/:id',
+          name: 'sample-detail',
+          component: () => import('@/views/SampleDetailView.vue'),
+          meta: { title: '样品详情' },
+        },
       ],
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },

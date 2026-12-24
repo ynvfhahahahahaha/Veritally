@@ -895,10 +895,6 @@ export type OrderUpdatetagsInput = {
   push?: string | string[]
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type OrderCreateWithoutUserInput = {
   id?: string
   brandName: string

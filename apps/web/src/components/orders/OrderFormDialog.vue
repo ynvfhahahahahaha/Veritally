@@ -169,16 +169,19 @@ watch(
     form.tags = order ? [...order.tags] : [];
     form.brief = order?.brief ?? '';
     form.remark = order?.remark ?? '';
+    // 清除校验结果，红色报错文字、校验失败的状态标记都会清掉；不会清空表单输入内容
     formRef.value?.clearValidate();
   },
 );
 
 async function handleSubmit(): Promise<void> {
+  // 校验表单
   try {
     await formRef.value?.validate();
   } catch {
     return;
   }
+  // 校验通过，开始保存
   saving.value = true;
   try {
     const payload: OrderPayload = {
@@ -209,7 +212,9 @@ async function handleSubmit(): Promise<void> {
       ? await orderApi.update(props.order.id, payload)
       : await orderApi.create(payload);
     ElMessage.success(props.order ? '商单已更新' : '商单已创建');
+    // 保存成功后，触发 saved 事件
     emit('saved', saved, Boolean(props.order));
+    // 关闭弹窗
     emit('update:modelValue', false);
   } catch (error) {
     ElMessage.error((error as Error).message);
@@ -299,9 +304,8 @@ async function handleSubmit(): Promise<void> {
 
       <!-- 排他时间：一体化日期范围选择器（一个控件选起止），比两个单日期框省一行 -->
       <el-form-item v-if="form.isExclusive" label="排他时间" prop="exclusiveRange">
-        <el-date-picker v-model="form.exclusiveRange" type="daterange" value-format="YYYY-MM-DD"
-          range-separator="至" start-placeholder="排他起始" end-placeholder="排他结束"
-          class="full-width" />
+        <el-date-picker v-model="form.exclusiveRange" type="daterange" value-format="YYYY-MM-DD" range-separator="至"
+          start-placeholder="排他起始" end-placeholder="排他结束" class="full-width" />
       </el-form-item>
 
       <el-form-item label="对接人" prop="contact">
@@ -319,8 +323,8 @@ async function handleSubmit(): Promise<void> {
         </el-col>
         <el-col :span="12">
           <el-form-item label="自定义标签" prop="tags">
-            <el-select v-model="form.tags" multiple filterable allow-create default-first-option
-              class="full-width" placeholder="输入后回车创建" />
+            <el-select v-model="form.tags" multiple filterable allow-create default-first-option class="full-width"
+              placeholder="输入后回车创建" />
           </el-form-item>
         </el-col>
       </el-row>

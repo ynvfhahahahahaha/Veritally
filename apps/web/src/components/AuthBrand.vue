@@ -42,9 +42,7 @@ import BrandLogo from './BrandLogo.vue';
 
     <div class="brand-foot">
       <svg class="brand-foot-camera" viewBox="0 0 44 38" aria-hidden="true">
-        <path
-          d="M6 11.5h8.6L17.6 6h11l3 5.5H38a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-17a3 3 0 0 1 3-3z"
-        />
+        <path d="M6 11.5h8.6L17.6 6h11l3 5.5H38a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-17a3 3 0 0 1 3-3z" />
         <path d="M18 6V4.2h9.8V6" />
         <circle cx="22" cy="21.6" r="9" />
         <circle cx="22" cy="21.6" r="6" />
@@ -56,7 +54,7 @@ import BrandLogo from './BrandLogo.vue';
       </svg>
 
       <div class="brand-foot-text">
-        <span>小红书 / 抖音博主</span><br />
+        <span>多平台统一管理</span><br />
         <span>商单台账工具</span>
       </div>
 

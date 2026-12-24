@@ -6,6 +6,7 @@ import { HealthController } from './health/health.controller.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { RedisModule } from './redis/redis.module.js';
+import { SamplesModule } from './samples/samples.module.js';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { RedisModule } from './redis/redis.module.js';
     RedisModule,
     AuthModule,
     OrdersModule,
+    SamplesModule,
   ],
   // 平台健康探针端点（GET /api/health），详见 HealthController 注释
   controllers: [HealthController],
