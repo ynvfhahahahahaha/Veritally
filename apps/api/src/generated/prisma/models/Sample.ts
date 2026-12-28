@@ -681,14 +681,6 @@ export type SampleUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.SampleScalarWhereInput | Prisma.SampleScalarWhereInput[]
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type SampleCreateNestedManyWithoutOrderInput = {
   create?: Prisma.XOR<Prisma.SampleCreateWithoutOrderInput, Prisma.SampleUncheckedCreateWithoutOrderInput> | Prisma.SampleCreateWithoutOrderInput[] | Prisma.SampleUncheckedCreateWithoutOrderInput[]
   connectOrCreate?: Prisma.SampleCreateOrConnectWithoutOrderInput | Prisma.SampleCreateOrConnectWithoutOrderInput[]

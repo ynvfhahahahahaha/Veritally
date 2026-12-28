@@ -24,7 +24,7 @@ export * from './enums.js';
 export type User = Prisma.UserModel
 /**
  * Model Content
- * 笔记/直播表（收支流水的归因对象）
+ * 笔记表（收支流水的归因对象）
  */
 export type Content = Prisma.ContentModel
 /**

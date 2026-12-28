@@ -14,26 +14,53 @@ import type * as Prisma from "../internal/prismaNamespace.js"
 
 /**
  * Model Content
- * 笔记/直播表（收支流水的归因对象）
+ * 笔记表（收支流水的归因对象）
  */
 export type ContentModel = runtime.Types.Result.DefaultSelection<Prisma.$ContentPayload>
 
 export type AggregateContent = {
   _count: ContentCountAggregateOutputType | null
+  _avg: ContentAvgAggregateOutputType | null
+  _sum: ContentSumAggregateOutputType | null
   _min: ContentMinAggregateOutputType | null
   _max: ContentMaxAggregateOutputType | null
+}
+
+export type ContentAvgAggregateOutputType = {
+  viewCount: number | null
+  likeCount: number | null
+  collectCount: number | null
+  commentCount: number | null
+  shareCount: number | null
+  followCount: number | null
+}
+
+export type ContentSumAggregateOutputType = {
+  viewCount: number | null
+  likeCount: number | null
+  collectCount: number | null
+  commentCount: number | null
+  shareCount: number | null
+  followCount: number | null
 }
 
 export type ContentMinAggregateOutputType = {
   id: string | null
   userId: string | null
-  platform: string | null
-  contentType: string | null
-  title: string | null
-  url: string | null
-  publishTime: Date | null
-  status: string | null
+  platforms: string | null
+  contentForm: string | null
+  brandName: string | null
+  isReported: boolean | null
+  publishStatus: string | null
+  publishDate: Date | null
+  contentUrl: string | null
   remark: string | null
+  viewCount: number | null
+  likeCount: number | null
+  collectCount: number | null
+  commentCount: number | null
+  shareCount: number | null
+  followCount: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -41,13 +68,20 @@ export type ContentMinAggregateOutputType = {
 export type ContentMaxAggregateOutputType = {
   id: string | null
   userId: string | null
-  platform: string | null
-  contentType: string | null
-  title: string | null
-  url: string | null
-  publishTime: Date | null
-  status: string | null
+  platforms: string | null
+  contentForm: string | null
+  brandName: string | null
+  isReported: boolean | null
+  publishStatus: string | null
+  publishDate: Date | null
+  contentUrl: string | null
   remark: string | null
+  viewCount: number | null
+  likeCount: number | null
+  collectCount: number | null
+  commentCount: number | null
+  shareCount: number | null
+  followCount: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -55,29 +89,62 @@ export type ContentMaxAggregateOutputType = {
 export type ContentCountAggregateOutputType = {
   id: number
   userId: number
-  platform: number
-  contentType: number
-  title: number
-  url: number
-  publishTime: number
-  status: number
+  platforms: number
+  contentForm: number
+  brandName: number
+  isReported: number
+  tags: number
+  publishStatus: number
+  publishDate: number
+  contentUrl: number
   remark: number
+  viewCount: number
+  likeCount: number
+  collectCount: number
+  commentCount: number
+  shareCount: number
+  followCount: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
 
+export type ContentAvgAggregateInputType = {
+  viewCount?: true
+  likeCount?: true
+  collectCount?: true
+  commentCount?: true
+  shareCount?: true
+  followCount?: true
+}
+
+export type ContentSumAggregateInputType = {
+  viewCount?: true
+  likeCount?: true
+  collectCount?: true
+  commentCount?: true
+  shareCount?: true
+  followCount?: true
+}
+
 export type ContentMinAggregateInputType = {
   id?: true
   userId?: true
-  platform?: true
-  contentType?: true
-  title?: true
-  url?: true
-  publishTime?: true
-  status?: true
+  platforms?: true
+  contentForm?: true
+  brandName?: true
+  isReported?: true
+  publishStatus?: true
+  publishDate?: true
+  contentUrl?: true
   remark?: true
+  viewCount?: true
+  likeCount?: true
+  collectCount?: true
+  commentCount?: true
+  shareCount?: true
+  followCount?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -85,13 +152,20 @@ export type ContentMinAggregateInputType = {
 export type ContentMaxAggregateInputType = {
   id?: true
   userId?: true
-  platform?: true
-  contentType?: true
-  title?: true
-  url?: true
-  publishTime?: true
-  status?: true
+  platforms?: true
+  contentForm?: true
+  brandName?: true
+  isReported?: true
+  publishStatus?: true
+  publishDate?: true
+  contentUrl?: true
   remark?: true
+  viewCount?: true
+  likeCount?: true
+  collectCount?: true
+  commentCount?: true
+  shareCount?: true
+  followCount?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -99,13 +173,21 @@ export type ContentMaxAggregateInputType = {
 export type ContentCountAggregateInputType = {
   id?: true
   userId?: true
-  platform?: true
-  contentType?: true
-  title?: true
-  url?: true
-  publishTime?: true
-  status?: true
+  platforms?: true
+  contentForm?: true
+  brandName?: true
+  isReported?: true
+  tags?: true
+  publishStatus?: true
+  publishDate?: true
+  contentUrl?: true
   remark?: true
+  viewCount?: true
+  likeCount?: true
+  collectCount?: true
+  commentCount?: true
+  shareCount?: true
+  followCount?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -149,6 +231,18 @@ export type ContentAggregateArgs<ExtArgs extends runtime.Types.Extensions.Intern
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: ContentAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: ContentSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: ContentMinAggregateInputType
@@ -179,6 +273,8 @@ export type ContentGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   _count?: ContentCountAggregateInputType | true
+  _avg?: ContentAvgAggregateInputType
+  _sum?: ContentSumAggregateInputType
   _min?: ContentMinAggregateInputType
   _max?: ContentMaxAggregateInputType
 }
@@ -186,16 +282,26 @@ export type ContentGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 export type ContentGroupByOutputType = {
   id: string
   userId: string
-  platform: string
-  contentType: string
-  title: string
-  url: string | null
-  publishTime: Date
-  status: string
+  platforms: string
+  contentForm: string | null
+  brandName: string
+  isReported: boolean
+  tags: string[]
+  publishStatus: string | null
+  publishDate: Date | null
+  contentUrl: string | null
   remark: string | null
+  viewCount: number | null
+  likeCount: number | null
+  collectCount: number | null
+  commentCount: number | null
+  shareCount: number | null
+  followCount: number | null
   createdAt: Date
   updatedAt: Date
   _count: ContentCountAggregateOutputType | null
+  _avg: ContentAvgAggregateOutputType | null
+  _sum: ContentSumAggregateOutputType | null
   _min: ContentMinAggregateOutputType | null
   _max: ContentMaxAggregateOutputType | null
 }
@@ -221,13 +327,21 @@ export type ContentWhereInput = {
   NOT?: Prisma.ContentWhereInput | Prisma.ContentWhereInput[]
   id?: Prisma.StringFilter<"Content"> | string
   userId?: Prisma.StringFilter<"Content"> | string
-  platform?: Prisma.StringFilter<"Content"> | string
-  contentType?: Prisma.StringFilter<"Content"> | string
-  title?: Prisma.StringFilter<"Content"> | string
-  url?: Prisma.StringNullableFilter<"Content"> | string | null
-  publishTime?: Prisma.DateTimeFilter<"Content"> | Date | string
-  status?: Prisma.StringFilter<"Content"> | string
+  platforms?: Prisma.StringFilter<"Content"> | string
+  contentForm?: Prisma.StringNullableFilter<"Content"> | string | null
+  brandName?: Prisma.StringFilter<"Content"> | string
+  isReported?: Prisma.BoolFilter<"Content"> | boolean
+  tags?: Prisma.StringNullableListFilter<"Content">
+  publishStatus?: Prisma.StringNullableFilter<"Content"> | string | null
+  publishDate?: Prisma.DateTimeNullableFilter<"Content"> | Date | string | null
+  contentUrl?: Prisma.StringNullableFilter<"Content"> | string | null
   remark?: Prisma.StringNullableFilter<"Content"> | string | null
+  viewCount?: Prisma.IntNullableFilter<"Content"> | number | null
+  likeCount?: Prisma.IntNullableFilter<"Content"> | number | null
+  collectCount?: Prisma.IntNullableFilter<"Content"> | number | null
+  commentCount?: Prisma.IntNullableFilter<"Content"> | number | null
+  shareCount?: Prisma.IntNullableFilter<"Content"> | number | null
+  followCount?: Prisma.IntNullableFilter<"Content"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Content"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Content"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -238,13 +352,21 @@ export type ContentWhereInput = {
 export type ContentOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  platform?: Prisma.SortOrder
-  contentType?: Prisma.SortOrder
-  title?: Prisma.SortOrder
-  url?: Prisma.SortOrderInput | Prisma.SortOrder
-  publishTime?: Prisma.SortOrder
-  status?: Prisma.SortOrder
+  platforms?: Prisma.SortOrder
+  contentForm?: Prisma.SortOrderInput | Prisma.SortOrder
+  brandName?: Prisma.SortOrder
+  isReported?: Prisma.SortOrder
+  tags?: Prisma.SortOrder
+  publishStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  publishDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  contentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   remark?: Prisma.SortOrderInput | Prisma.SortOrder
+  viewCount?: Prisma.SortOrderInput | Prisma.SortOrder
+  likeCount?: Prisma.SortOrderInput | Prisma.SortOrder
+  collectCount?: Prisma.SortOrderInput | Prisma.SortOrder
+  commentCount?: Prisma.SortOrderInput | Prisma.SortOrder
+  shareCount?: Prisma.SortOrderInput | Prisma.SortOrder
+  followCount?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -258,13 +380,21 @@ export type ContentWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ContentWhereInput[]
   NOT?: Prisma.ContentWhereInput | Prisma.ContentWhereInput[]
   userId?: Prisma.StringFilter<"Content"> | string
-  platform?: Prisma.StringFilter<"Content"> | string
-  contentType?: Prisma.StringFilter<"Content"> | string
-  title?: Prisma.StringFilter<"Content"> | string
-  url?: Prisma.StringNullableFilter<"Content"> | string | null
-  publishTime?: Prisma.DateTimeFilter<"Content"> | Date | string
-  status?: Prisma.StringFilter<"Content"> | string
+  platforms?: Prisma.StringFilter<"Content"> | string
+  contentForm?: Prisma.StringNullableFilter<"Content"> | string | null
+  brandName?: Prisma.StringFilter<"Content"> | string
+  isReported?: Prisma.BoolFilter<"Content"> | boolean
+  tags?: Prisma.StringNullableListFilter<"Content">
+  publishStatus?: Prisma.StringNullableFilter<"Content"> | string | null
+  publishDate?: Prisma.DateTimeNullableFilter<"Content"> | Date | string | null
+  contentUrl?: Prisma.StringNullableFilter<"Content"> | string | null
   remark?: Prisma.StringNullableFilter<"Content"> | string | null
+  viewCount?: Prisma.IntNullableFilter<"Content"> | number | null
+  likeCount?: Prisma.IntNullableFilter<"Content"> | number | null
+  collectCount?: Prisma.IntNullableFilter<"Content"> | number | null
+  commentCount?: Prisma.IntNullableFilter<"Content"> | number | null
+  shareCount?: Prisma.IntNullableFilter<"Content"> | number | null
+  followCount?: Prisma.IntNullableFilter<"Content"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Content"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Content"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -275,18 +405,28 @@ export type ContentWhereUniqueInput = Prisma.AtLeast<{
 export type ContentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  platform?: Prisma.SortOrder
-  contentType?: Prisma.SortOrder
-  title?: Prisma.SortOrder
-  url?: Prisma.SortOrderInput | Prisma.SortOrder
-  publishTime?: Prisma.SortOrder
-  status?: Prisma.SortOrder
+  platforms?: Prisma.SortOrder
+  contentForm?: Prisma.SortOrderInput | Prisma.SortOrder
+  brandName?: Prisma.SortOrder
+  isReported?: Prisma.SortOrder
+  tags?: Prisma.SortOrder
+  publishStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  publishDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  contentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   remark?: Prisma.SortOrderInput | Prisma.SortOrder
+  viewCount?: Prisma.SortOrderInput | Prisma.SortOrder
+  likeCount?: Prisma.SortOrderInput | Prisma.SortOrder
+  collectCount?: Prisma.SortOrderInput | Prisma.SortOrder
+  commentCount?: Prisma.SortOrderInput | Prisma.SortOrder
+  shareCount?: Prisma.SortOrderInput | Prisma.SortOrder
+  followCount?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ContentCountOrderByAggregateInput
+  _avg?: Prisma.ContentAvgOrderByAggregateInput
   _max?: Prisma.ContentMaxOrderByAggregateInput
   _min?: Prisma.ContentMinOrderByAggregateInput
+  _sum?: Prisma.ContentSumOrderByAggregateInput
 }
 
 export type ContentScalarWhereWithAggregatesInput = {
@@ -295,26 +435,42 @@ export type ContentScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ContentScalarWhereWithAggregatesInput | Prisma.ContentScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Content"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Content"> | string
-  platform?: Prisma.StringWithAggregatesFilter<"Content"> | string
-  contentType?: Prisma.StringWithAggregatesFilter<"Content"> | string
-  title?: Prisma.StringWithAggregatesFilter<"Content"> | string
-  url?: Prisma.StringNullableWithAggregatesFilter<"Content"> | string | null
-  publishTime?: Prisma.DateTimeWithAggregatesFilter<"Content"> | Date | string
-  status?: Prisma.StringWithAggregatesFilter<"Content"> | string
+  platforms?: Prisma.StringWithAggregatesFilter<"Content"> | string
+  contentForm?: Prisma.StringNullableWithAggregatesFilter<"Content"> | string | null
+  brandName?: Prisma.StringWithAggregatesFilter<"Content"> | string
+  isReported?: Prisma.BoolWithAggregatesFilter<"Content"> | boolean
+  tags?: Prisma.StringNullableListFilter<"Content">
+  publishStatus?: Prisma.StringNullableWithAggregatesFilter<"Content"> | string | null
+  publishDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Content"> | Date | string | null
+  contentUrl?: Prisma.StringNullableWithAggregatesFilter<"Content"> | string | null
   remark?: Prisma.StringNullableWithAggregatesFilter<"Content"> | string | null
+  viewCount?: Prisma.IntNullableWithAggregatesFilter<"Content"> | number | null
+  likeCount?: Prisma.IntNullableWithAggregatesFilter<"Content"> | number | null
+  collectCount?: Prisma.IntNullableWithAggregatesFilter<"Content"> | number | null
+  commentCount?: Prisma.IntNullableWithAggregatesFilter<"Content"> | number | null
+  shareCount?: Prisma.IntNullableWithAggregatesFilter<"Content"> | number | null
+  followCount?: Prisma.IntNullableWithAggregatesFilter<"Content"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Content"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Content"> | Date | string
 }
 
 export type ContentCreateInput = {
   id?: string
-  platform: string
-  contentType: string
-  title: string
-  url?: string | null
-  publishTime: Date | string
-  status: string
+  platforms: string
+  contentForm?: string | null
+  brandName: string
+  isReported?: boolean
+  tags?: Prisma.ContentCreatetagsInput | string[]
+  publishStatus?: string | null
+  publishDate?: Date | string | null
+  contentUrl?: string | null
   remark?: string | null
+  viewCount?: number | null
+  likeCount?: number | null
+  collectCount?: number | null
+  commentCount?: number | null
+  shareCount?: number | null
+  followCount?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutContentsInput
@@ -325,13 +481,21 @@ export type ContentCreateInput = {
 export type ContentUncheckedCreateInput = {
   id?: string
   userId: string
-  platform: string
-  contentType: string
-  title: string
-  url?: string | null
-  publishTime: Date | string
-  status: string
+  platforms: string
+  contentForm?: string | null
+  brandName: string
+  isReported?: boolean
+  tags?: Prisma.ContentCreatetagsInput | string[]
+  publishStatus?: string | null
+  publishDate?: Date | string | null
+  contentUrl?: string | null
   remark?: string | null
+  viewCount?: number | null
+  likeCount?: number | null
+  collectCount?: number | null
+  commentCount?: number | null
+  shareCount?: number | null
+  followCount?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutContentInput
@@ -340,13 +504,21 @@ export type ContentUncheckedCreateInput = {
 
 export type ContentUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  platform?: Prisma.StringFieldUpdateOperationsInput | string
-  contentType?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  publishTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  platforms?: Prisma.StringFieldUpdateOperationsInput | string
+  contentForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  isReported?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tags?: Prisma.ContentUpdatetagsInput | string[]
+  publishStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  viewCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  likeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  collectCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  commentCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  shareCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  followCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutContentsNestedInput
@@ -357,13 +529,21 @@ export type ContentUpdateInput = {
 export type ContentUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  platform?: Prisma.StringFieldUpdateOperationsInput | string
-  contentType?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  publishTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  platforms?: Prisma.StringFieldUpdateOperationsInput | string
+  contentForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  isReported?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tags?: Prisma.ContentUpdatetagsInput | string[]
+  publishStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  viewCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  likeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  collectCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  commentCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  shareCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  followCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutContentNestedInput
@@ -373,26 +553,42 @@ export type ContentUncheckedUpdateInput = {
 export type ContentCreateManyInput = {
   id?: string
   userId: string
-  platform: string
-  contentType: string
-  title: string
-  url?: string | null
-  publishTime: Date | string
-  status: string
+  platforms: string
+  contentForm?: string | null
+  brandName: string
+  isReported?: boolean
+  tags?: Prisma.ContentCreatetagsInput | string[]
+  publishStatus?: string | null
+  publishDate?: Date | string | null
+  contentUrl?: string | null
   remark?: string | null
+  viewCount?: number | null
+  likeCount?: number | null
+  collectCount?: number | null
+  commentCount?: number | null
+  shareCount?: number | null
+  followCount?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type ContentUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  platform?: Prisma.StringFieldUpdateOperationsInput | string
-  contentType?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  publishTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  platforms?: Prisma.StringFieldUpdateOperationsInput | string
+  contentForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  isReported?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tags?: Prisma.ContentUpdatetagsInput | string[]
+  publishStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  viewCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  likeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  collectCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  commentCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  shareCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  followCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -400,13 +596,21 @@ export type ContentUpdateManyMutationInput = {
 export type ContentUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  platform?: Prisma.StringFieldUpdateOperationsInput | string
-  contentType?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  publishTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  platforms?: Prisma.StringFieldUpdateOperationsInput | string
+  contentForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  isReported?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tags?: Prisma.ContentUpdatetagsInput | string[]
+  publishStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  viewCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  likeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  collectCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  commentCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  shareCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  followCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -421,30 +625,62 @@ export type ContentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type ContentCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  platform?: Prisma.SortOrder
-  contentType?: Prisma.SortOrder
-  title?: Prisma.SortOrder
-  url?: Prisma.SortOrder
-  publishTime?: Prisma.SortOrder
-  status?: Prisma.SortOrder
+  platforms?: Prisma.SortOrder
+  contentForm?: Prisma.SortOrder
+  brandName?: Prisma.SortOrder
+  isReported?: Prisma.SortOrder
+  tags?: Prisma.SortOrder
+  publishStatus?: Prisma.SortOrder
+  publishDate?: Prisma.SortOrder
+  contentUrl?: Prisma.SortOrder
   remark?: Prisma.SortOrder
+  viewCount?: Prisma.SortOrder
+  likeCount?: Prisma.SortOrder
+  collectCount?: Prisma.SortOrder
+  commentCount?: Prisma.SortOrder
+  shareCount?: Prisma.SortOrder
+  followCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type ContentAvgOrderByAggregateInput = {
+  viewCount?: Prisma.SortOrder
+  likeCount?: Prisma.SortOrder
+  collectCount?: Prisma.SortOrder
+  commentCount?: Prisma.SortOrder
+  shareCount?: Prisma.SortOrder
+  followCount?: Prisma.SortOrder
 }
 
 export type ContentMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  platform?: Prisma.SortOrder
-  contentType?: Prisma.SortOrder
-  title?: Prisma.SortOrder
-  url?: Prisma.SortOrder
-  publishTime?: Prisma.SortOrder
-  status?: Prisma.SortOrder
+  platforms?: Prisma.SortOrder
+  contentForm?: Prisma.SortOrder
+  brandName?: Prisma.SortOrder
+  isReported?: Prisma.SortOrder
+  publishStatus?: Prisma.SortOrder
+  publishDate?: Prisma.SortOrder
+  contentUrl?: Prisma.SortOrder
   remark?: Prisma.SortOrder
+  viewCount?: Prisma.SortOrder
+  likeCount?: Prisma.SortOrder
+  collectCount?: Prisma.SortOrder
+  commentCount?: Prisma.SortOrder
+  shareCount?: Prisma.SortOrder
+  followCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -452,15 +688,31 @@ export type ContentMaxOrderByAggregateInput = {
 export type ContentMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  platform?: Prisma.SortOrder
-  contentType?: Prisma.SortOrder
-  title?: Prisma.SortOrder
-  url?: Prisma.SortOrder
-  publishTime?: Prisma.SortOrder
-  status?: Prisma.SortOrder
+  platforms?: Prisma.SortOrder
+  contentForm?: Prisma.SortOrder
+  brandName?: Prisma.SortOrder
+  isReported?: Prisma.SortOrder
+  publishStatus?: Prisma.SortOrder
+  publishDate?: Prisma.SortOrder
+  contentUrl?: Prisma.SortOrder
   remark?: Prisma.SortOrder
+  viewCount?: Prisma.SortOrder
+  likeCount?: Prisma.SortOrder
+  collectCount?: Prisma.SortOrder
+  commentCount?: Prisma.SortOrder
+  shareCount?: Prisma.SortOrder
+  followCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type ContentSumOrderByAggregateInput = {
+  viewCount?: Prisma.SortOrder
+  likeCount?: Prisma.SortOrder
+  collectCount?: Prisma.SortOrder
+  commentCount?: Prisma.SortOrder
+  shareCount?: Prisma.SortOrder
+  followCount?: Prisma.SortOrder
 }
 
 export type ContentNullableScalarRelationFilter = {
@@ -515,6 +767,31 @@ export type ContentUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.ContentScalarWhereInput | Prisma.ContentScalarWhereInput[]
 }
 
+export type ContentCreatetagsInput = {
+  set: string[]
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
+export type ContentUpdatetagsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type ContentCreateNestedOneWithoutTransactionsInput = {
   create?: Prisma.XOR<Prisma.ContentCreateWithoutTransactionsInput, Prisma.ContentUncheckedCreateWithoutTransactionsInput>
   connectOrCreate?: Prisma.ContentCreateOrConnectWithoutTransactionsInput
@@ -547,13 +824,21 @@ export type ContentUpdateOneRequiredWithoutContentSamplesNestedInput = {
 
 export type ContentCreateWithoutUserInput = {
   id?: string
-  platform: string
-  contentType: string
-  title: string
-  url?: string | null
-  publishTime: Date | string
-  status: string
+  platforms: string
+  contentForm?: string | null
+  brandName: string
+  isReported?: boolean
+  tags?: Prisma.ContentCreatetagsInput | string[]
+  publishStatus?: string | null
+  publishDate?: Date | string | null
+  contentUrl?: string | null
   remark?: string | null
+  viewCount?: number | null
+  likeCount?: number | null
+  collectCount?: number | null
+  commentCount?: number | null
+  shareCount?: number | null
+  followCount?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.TransactionCreateNestedManyWithoutContentInput
@@ -562,13 +847,21 @@ export type ContentCreateWithoutUserInput = {
 
 export type ContentUncheckedCreateWithoutUserInput = {
   id?: string
-  platform: string
-  contentType: string
-  title: string
-  url?: string | null
-  publishTime: Date | string
-  status: string
+  platforms: string
+  contentForm?: string | null
+  brandName: string
+  isReported?: boolean
+  tags?: Prisma.ContentCreatetagsInput | string[]
+  publishStatus?: string | null
+  publishDate?: Date | string | null
+  contentUrl?: string | null
   remark?: string | null
+  viewCount?: number | null
+  likeCount?: number | null
+  collectCount?: number | null
+  commentCount?: number | null
+  shareCount?: number | null
+  followCount?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutContentInput
@@ -607,26 +900,42 @@ export type ContentScalarWhereInput = {
   NOT?: Prisma.ContentScalarWhereInput | Prisma.ContentScalarWhereInput[]
   id?: Prisma.StringFilter<"Content"> | string
   userId?: Prisma.StringFilter<"Content"> | string
-  platform?: Prisma.StringFilter<"Content"> | string
-  contentType?: Prisma.StringFilter<"Content"> | string
-  title?: Prisma.StringFilter<"Content"> | string
-  url?: Prisma.StringNullableFilter<"Content"> | string | null
-  publishTime?: Prisma.DateTimeFilter<"Content"> | Date | string
-  status?: Prisma.StringFilter<"Content"> | string
+  platforms?: Prisma.StringFilter<"Content"> | string
+  contentForm?: Prisma.StringNullableFilter<"Content"> | string | null
+  brandName?: Prisma.StringFilter<"Content"> | string
+  isReported?: Prisma.BoolFilter<"Content"> | boolean
+  tags?: Prisma.StringNullableListFilter<"Content">
+  publishStatus?: Prisma.StringNullableFilter<"Content"> | string | null
+  publishDate?: Prisma.DateTimeNullableFilter<"Content"> | Date | string | null
+  contentUrl?: Prisma.StringNullableFilter<"Content"> | string | null
   remark?: Prisma.StringNullableFilter<"Content"> | string | null
+  viewCount?: Prisma.IntNullableFilter<"Content"> | number | null
+  likeCount?: Prisma.IntNullableFilter<"Content"> | number | null
+  collectCount?: Prisma.IntNullableFilter<"Content"> | number | null
+  commentCount?: Prisma.IntNullableFilter<"Content"> | number | null
+  shareCount?: Prisma.IntNullableFilter<"Content"> | number | null
+  followCount?: Prisma.IntNullableFilter<"Content"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Content"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Content"> | Date | string
 }
 
 export type ContentCreateWithoutTransactionsInput = {
   id?: string
-  platform: string
-  contentType: string
-  title: string
-  url?: string | null
-  publishTime: Date | string
-  status: string
+  platforms: string
+  contentForm?: string | null
+  brandName: string
+  isReported?: boolean
+  tags?: Prisma.ContentCreatetagsInput | string[]
+  publishStatus?: string | null
+  publishDate?: Date | string | null
+  contentUrl?: string | null
   remark?: string | null
+  viewCount?: number | null
+  likeCount?: number | null
+  collectCount?: number | null
+  commentCount?: number | null
+  shareCount?: number | null
+  followCount?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutContentsInput
@@ -636,13 +945,21 @@ export type ContentCreateWithoutTransactionsInput = {
 export type ContentUncheckedCreateWithoutTransactionsInput = {
   id?: string
   userId: string
-  platform: string
-  contentType: string
-  title: string
-  url?: string | null
-  publishTime: Date | string
-  status: string
+  platforms: string
+  contentForm?: string | null
+  brandName: string
+  isReported?: boolean
+  tags?: Prisma.ContentCreatetagsInput | string[]
+  publishStatus?: string | null
+  publishDate?: Date | string | null
+  contentUrl?: string | null
   remark?: string | null
+  viewCount?: number | null
+  likeCount?: number | null
+  collectCount?: number | null
+  commentCount?: number | null
+  shareCount?: number | null
+  followCount?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   contentSamples?: Prisma.ContentSampleUncheckedCreateNestedManyWithoutContentInput
@@ -666,13 +983,21 @@ export type ContentUpdateToOneWithWhereWithoutTransactionsInput = {
 
 export type ContentUpdateWithoutTransactionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  platform?: Prisma.StringFieldUpdateOperationsInput | string
-  contentType?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  publishTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  platforms?: Prisma.StringFieldUpdateOperationsInput | string
+  contentForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  isReported?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tags?: Prisma.ContentUpdatetagsInput | string[]
+  publishStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  viewCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  likeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  collectCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  commentCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  shareCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  followCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutContentsNestedInput
@@ -682,13 +1007,21 @@ export type ContentUpdateWithoutTransactionsInput = {
 export type ContentUncheckedUpdateWithoutTransactionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  platform?: Prisma.StringFieldUpdateOperationsInput | string
-  contentType?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  publishTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  platforms?: Prisma.StringFieldUpdateOperationsInput | string
+  contentForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  isReported?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tags?: Prisma.ContentUpdatetagsInput | string[]
+  publishStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  viewCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  likeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  collectCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  commentCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  shareCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  followCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contentSamples?: Prisma.ContentSampleUncheckedUpdateManyWithoutContentNestedInput
@@ -696,13 +1029,21 @@ export type ContentUncheckedUpdateWithoutTransactionsInput = {
 
 export type ContentCreateWithoutContentSamplesInput = {
   id?: string
-  platform: string
-  contentType: string
-  title: string
-  url?: string | null
-  publishTime: Date | string
-  status: string
+  platforms: string
+  contentForm?: string | null
+  brandName: string
+  isReported?: boolean
+  tags?: Prisma.ContentCreatetagsInput | string[]
+  publishStatus?: string | null
+  publishDate?: Date | string | null
+  contentUrl?: string | null
   remark?: string | null
+  viewCount?: number | null
+  likeCount?: number | null
+  collectCount?: number | null
+  commentCount?: number | null
+  shareCount?: number | null
+  followCount?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutContentsInput
@@ -712,13 +1053,21 @@ export type ContentCreateWithoutContentSamplesInput = {
 export type ContentUncheckedCreateWithoutContentSamplesInput = {
   id?: string
   userId: string
-  platform: string
-  contentType: string
-  title: string
-  url?: string | null
-  publishTime: Date | string
-  status: string
+  platforms: string
+  contentForm?: string | null
+  brandName: string
+  isReported?: boolean
+  tags?: Prisma.ContentCreatetagsInput | string[]
+  publishStatus?: string | null
+  publishDate?: Date | string | null
+  contentUrl?: string | null
   remark?: string | null
+  viewCount?: number | null
+  likeCount?: number | null
+  collectCount?: number | null
+  commentCount?: number | null
+  shareCount?: number | null
+  followCount?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutContentInput
@@ -742,13 +1091,21 @@ export type ContentUpdateToOneWithWhereWithoutContentSamplesInput = {
 
 export type ContentUpdateWithoutContentSamplesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  platform?: Prisma.StringFieldUpdateOperationsInput | string
-  contentType?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  publishTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  platforms?: Prisma.StringFieldUpdateOperationsInput | string
+  contentForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  isReported?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tags?: Prisma.ContentUpdatetagsInput | string[]
+  publishStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  viewCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  likeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  collectCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  commentCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  shareCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  followCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutContentsNestedInput
@@ -758,13 +1115,21 @@ export type ContentUpdateWithoutContentSamplesInput = {
 export type ContentUncheckedUpdateWithoutContentSamplesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  platform?: Prisma.StringFieldUpdateOperationsInput | string
-  contentType?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  publishTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  platforms?: Prisma.StringFieldUpdateOperationsInput | string
+  contentForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  isReported?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tags?: Prisma.ContentUpdatetagsInput | string[]
+  publishStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  viewCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  likeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  collectCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  commentCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  shareCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  followCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutContentNestedInput
@@ -772,26 +1137,42 @@ export type ContentUncheckedUpdateWithoutContentSamplesInput = {
 
 export type ContentCreateManyUserInput = {
   id?: string
-  platform: string
-  contentType: string
-  title: string
-  url?: string | null
-  publishTime: Date | string
-  status: string
+  platforms: string
+  contentForm?: string | null
+  brandName: string
+  isReported?: boolean
+  tags?: Prisma.ContentCreatetagsInput | string[]
+  publishStatus?: string | null
+  publishDate?: Date | string | null
+  contentUrl?: string | null
   remark?: string | null
+  viewCount?: number | null
+  likeCount?: number | null
+  collectCount?: number | null
+  commentCount?: number | null
+  shareCount?: number | null
+  followCount?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type ContentUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  platform?: Prisma.StringFieldUpdateOperationsInput | string
-  contentType?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  publishTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  platforms?: Prisma.StringFieldUpdateOperationsInput | string
+  contentForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  isReported?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tags?: Prisma.ContentUpdatetagsInput | string[]
+  publishStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  viewCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  likeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  collectCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  commentCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  shareCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  followCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUpdateManyWithoutContentNestedInput
@@ -800,13 +1181,21 @@ export type ContentUpdateWithoutUserInput = {
 
 export type ContentUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  platform?: Prisma.StringFieldUpdateOperationsInput | string
-  contentType?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  publishTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  platforms?: Prisma.StringFieldUpdateOperationsInput | string
+  contentForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  isReported?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tags?: Prisma.ContentUpdatetagsInput | string[]
+  publishStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  viewCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  likeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  collectCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  commentCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  shareCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  followCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutContentNestedInput
@@ -815,13 +1204,21 @@ export type ContentUncheckedUpdateWithoutUserInput = {
 
 export type ContentUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  platform?: Prisma.StringFieldUpdateOperationsInput | string
-  contentType?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  publishTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  platforms?: Prisma.StringFieldUpdateOperationsInput | string
+  contentForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandName?: Prisma.StringFieldUpdateOperationsInput | string
+  isReported?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tags?: Prisma.ContentUpdatetagsInput | string[]
+  publishStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  contentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  viewCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  likeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  collectCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  commentCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  shareCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  followCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -869,13 +1266,21 @@ export type ContentCountOutputTypeCountContentSamplesArgs<ExtArgs extends runtim
 export type ContentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
-  platform?: boolean
-  contentType?: boolean
-  title?: boolean
-  url?: boolean
-  publishTime?: boolean
-  status?: boolean
+  platforms?: boolean
+  contentForm?: boolean
+  brandName?: boolean
+  isReported?: boolean
+  tags?: boolean
+  publishStatus?: boolean
+  publishDate?: boolean
+  contentUrl?: boolean
   remark?: boolean
+  viewCount?: boolean
+  likeCount?: boolean
+  collectCount?: boolean
+  commentCount?: boolean
+  shareCount?: boolean
+  followCount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -887,13 +1292,21 @@ export type ContentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 export type ContentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
-  platform?: boolean
-  contentType?: boolean
-  title?: boolean
-  url?: boolean
-  publishTime?: boolean
-  status?: boolean
+  platforms?: boolean
+  contentForm?: boolean
+  brandName?: boolean
+  isReported?: boolean
+  tags?: boolean
+  publishStatus?: boolean
+  publishDate?: boolean
+  contentUrl?: boolean
   remark?: boolean
+  viewCount?: boolean
+  likeCount?: boolean
+  collectCount?: boolean
+  commentCount?: boolean
+  shareCount?: boolean
+  followCount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -902,13 +1315,21 @@ export type ContentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type ContentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
-  platform?: boolean
-  contentType?: boolean
-  title?: boolean
-  url?: boolean
-  publishTime?: boolean
-  status?: boolean
+  platforms?: boolean
+  contentForm?: boolean
+  brandName?: boolean
+  isReported?: boolean
+  tags?: boolean
+  publishStatus?: boolean
+  publishDate?: boolean
+  contentUrl?: boolean
   remark?: boolean
+  viewCount?: boolean
+  likeCount?: boolean
+  collectCount?: boolean
+  commentCount?: boolean
+  shareCount?: boolean
+  followCount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -917,18 +1338,26 @@ export type ContentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type ContentSelectScalar = {
   id?: boolean
   userId?: boolean
-  platform?: boolean
-  contentType?: boolean
-  title?: boolean
-  url?: boolean
-  publishTime?: boolean
-  status?: boolean
+  platforms?: boolean
+  contentForm?: boolean
+  brandName?: boolean
+  isReported?: boolean
+  tags?: boolean
+  publishStatus?: boolean
+  publishDate?: boolean
+  contentUrl?: boolean
   remark?: boolean
+  viewCount?: boolean
+  likeCount?: boolean
+  collectCount?: boolean
+  commentCount?: boolean
+  shareCount?: boolean
+  followCount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ContentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "platform" | "contentType" | "title" | "url" | "publishTime" | "status" | "remark" | "createdAt" | "updatedAt", ExtArgs["result"]["content"]>
+export type ContentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "platforms" | "contentForm" | "brandName" | "isReported" | "tags" | "publishStatus" | "publishDate" | "contentUrl" | "remark" | "viewCount" | "likeCount" | "collectCount" | "commentCount" | "shareCount" | "followCount" | "createdAt" | "updatedAt", ExtArgs["result"]["content"]>
 export type ContentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.Content$transactionsArgs<ExtArgs>
@@ -952,13 +1381,21 @@ export type $ContentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
-    platform: string
-    contentType: string
-    title: string
-    url: string | null
-    publishTime: Date
-    status: string
+    platforms: string
+    contentForm: string | null
+    brandName: string
+    isReported: boolean
+    tags: string[]
+    publishStatus: string | null
+    publishDate: Date | null
+    contentUrl: string | null
     remark: string | null
+    viewCount: number | null
+    likeCount: number | null
+    collectCount: number | null
+    commentCount: number | null
+    shareCount: number | null
+    followCount: number | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["content"]>
@@ -1389,13 +1826,21 @@ export interface Prisma__ContentClient<T, Null = never, ExtArgs extends runtime.
 export interface ContentFieldRefs {
   readonly id: Prisma.FieldRef<"Content", 'String'>
   readonly userId: Prisma.FieldRef<"Content", 'String'>
-  readonly platform: Prisma.FieldRef<"Content", 'String'>
-  readonly contentType: Prisma.FieldRef<"Content", 'String'>
-  readonly title: Prisma.FieldRef<"Content", 'String'>
-  readonly url: Prisma.FieldRef<"Content", 'String'>
-  readonly publishTime: Prisma.FieldRef<"Content", 'DateTime'>
-  readonly status: Prisma.FieldRef<"Content", 'String'>
+  readonly platforms: Prisma.FieldRef<"Content", 'String'>
+  readonly contentForm: Prisma.FieldRef<"Content", 'String'>
+  readonly brandName: Prisma.FieldRef<"Content", 'String'>
+  readonly isReported: Prisma.FieldRef<"Content", 'Boolean'>
+  readonly tags: Prisma.FieldRef<"Content", 'String[]'>
+  readonly publishStatus: Prisma.FieldRef<"Content", 'String'>
+  readonly publishDate: Prisma.FieldRef<"Content", 'DateTime'>
+  readonly contentUrl: Prisma.FieldRef<"Content", 'String'>
   readonly remark: Prisma.FieldRef<"Content", 'String'>
+  readonly viewCount: Prisma.FieldRef<"Content", 'Int'>
+  readonly likeCount: Prisma.FieldRef<"Content", 'Int'>
+  readonly collectCount: Prisma.FieldRef<"Content", 'Int'>
+  readonly commentCount: Prisma.FieldRef<"Content", 'Int'>
+  readonly shareCount: Prisma.FieldRef<"Content", 'Int'>
+  readonly followCount: Prisma.FieldRef<"Content", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Content", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Content", 'DateTime'>
 }

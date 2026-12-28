@@ -921,13 +921,21 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 export const ContentScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
-  platform: 'platform',
-  contentType: 'contentType',
-  title: 'title',
-  url: 'url',
-  publishTime: 'publishTime',
-  status: 'status',
+  platforms: 'platforms',
+  contentForm: 'contentForm',
+  brandName: 'brandName',
+  isReported: 'isReported',
+  tags: 'tags',
+  publishStatus: 'publishStatus',
+  publishDate: 'publishDate',
+  contentUrl: 'contentUrl',
   remark: 'remark',
+  viewCount: 'viewCount',
+  likeCount: 'likeCount',
+  collectCount: 'collectCount',
+  commentCount: 'commentCount',
+  shareCount: 'shareCount',
+  followCount: 'followCount',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1078,20 +1086,6 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
- * Reference to a field of type 'Decimal'
- */
-export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
-    
-
-
-/**
- * Reference to a field of type 'Decimal[]'
- */
-export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
-    
-
-
-/**
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
@@ -1109,6 +1103,34 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'Int[]'
  */
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Decimal'
+ */
+export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
+    
+
+
+/**
+ * Reference to a field of type 'Decimal[]'
+ */
+export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Float[]'
+ */
+export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 /**

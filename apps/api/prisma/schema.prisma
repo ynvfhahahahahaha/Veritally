@@ -15,37 +15,46 @@ datasource db {
 
 /// 用户表
 model User {
-  id               String        @id @default(cuid())
-  phone            String        @unique
+  id               String   @id @default(cuid())
+  phone            String   @unique
   password         String // bcrypt 哈希
   nickname         String
   refreshTokenHash String? // refresh token 的哈希，登出时清除
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
-  contents     Content[]
-  transactions Transaction[]
-  samples      Sample[]
-  orders       Order[]
+  contents       Content[]
+  transactions   Transaction[]
+  samples        Sample[]
+  orders         Order[]
   contentSamples ContentSample[]
 }
 
-/// 笔记/直播表（收支流水的归因对象）
+/// 笔记表（收支流水的归因对象）
 model Content {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id])
-  platform    String // 抖音 / 小红书 / 视频号
-  contentType String // NOTE 笔记 | LIVE 直播
-  title       String
-  url         String? // 作品链接
-  publishTime DateTime
-  status      String // ONGOING 进行中 | FINISHED 已结束
-  remark      String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  platforms     String // 抖音 / 小红书 / 视频号
+  contentForm   String? // NOTE 笔记 | LIVE 直播
+  brandName     String // 品牌方名称（必填，便于按品牌筛选）
+  isReported    Boolean   @default(false) // 是否已上报（默认 false）
+  tags          String[]  @default([]) // 标签（可空，便于按标签筛选）
+  publishStatus String?
+  publishDate   DateTime? // 发布日期（选填，YYYY-MM-DD）
+  contentUrl    String? // 笔记链接（选填，宽松 URL 校验）
+  remark        String? // 备注（选填）
+  viewCount     Int? // 浏览量（选填）
+  likeCount     Int? // 点赞量（选填）
+  collectCount  Int? // 收藏量（选填）
+  commentCount  Int? // 评论量（选填）
+  shareCount    Int? // 分享量（选填）
+  followCount   Int? // 带来涨粉量（选填）
 
-  transactions Transaction[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  transactions   Transaction[]
   contentSamples ContentSample[]
 
   @@index([userId])
@@ -53,23 +62,23 @@ model Content {
 
 /// 收支流水表（核心）
 model Transaction {
-  id               String    @id @default(cuid())
+  id               String   @id @default(cuid())
   userId           String
-  user             User      @relation(fields: [userId], references: [id])
+  user             User     @relation(fields: [userId], references: [id])
   contentId        String? // 关联作品，可空（删除作品时置空）
-  content          Content?  @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  content          Content? @relation(fields: [contentId], references: [id], onDelete: SetNull)
   orderId          String? // 关联商单，可空（删除商单时置空，流水保留）
-  order            Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  order            Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
   tradeTime        DateTime // 流水时间
   type             String // INCOME 收入 | EXPENSE 支出
   category         String // 收入：带货佣金/广告商单/其他收入；支出：投流费/样品采购/快递费/工具订阅/其他支出
-  amount           Decimal   @db.Decimal(10, 2) // 实际到手/实付金额
-  feePoint         Decimal?  @db.Decimal(10, 2) // 平台扣点+手续费（仅记录，不参与统计）
+  amount           Decimal  @db.Decimal(10, 2) // 实际到手/实付金额
+  feePoint         Decimal? @db.Decimal(10, 2) // 平台扣点+手续费（仅记录，不参与统计）
   settlementPeriod String? // 结算周期
   orderNo          String? // 订单号
   remark           String?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   @@index([userId, tradeTime])
   @@index([userId, type])
@@ -77,25 +86,25 @@ model Transaction {
 
 /// 样品置换台账表（归属商单，删除商单时级联删除）
 model Sample {
-  id           String    @id @default(cuid())
-  userId       String
-  user         User      @relation(fields: [userId], references: [id])
-  orderId      String // 所属商单（「无实物」虚拟样品也挂在商单下）
-  order        Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  sampleName   String // 样品名称
-  estimateCost Decimal?  @db.Decimal(10, 2) // 样品价值（市场价，置换台账口径；仅记录不进流水）
-  needReturn   Boolean   @default(true) // 是否需寄回（借拍 true / 赠拍 false）；默认 true，置换样品多数要寄回
-  receiveTime  DateTime? // 收到样品时间
-  sendTime     DateTime? // 寄出时间（品牌→博主方向）
-  trackingNo   String? // 收货快递单号（品牌寄出方向，待收货阶段查物流用）
-  returnTime   DateTime? // 寄回时间（状态流转到 RETURNED 时缺省自动写当前时间）
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id])
+  orderId          String // 所属商单（「无实物」虚拟样品也挂在商单下）
+  order            Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  sampleName       String // 样品名称
+  estimateCost     Decimal?  @db.Decimal(10, 2) // 样品价值（市场价，置换台账口径；仅记录不进流水）
+  needReturn       Boolean   @default(true) // 是否需寄回（借拍 true / 赠拍 false）；默认 true，置换样品多数要寄回
+  receiveTime      DateTime? // 收到样品时间
+  sendTime         DateTime? // 寄出时间（品牌→博主方向）
+  trackingNo       String? // 收货快递单号（品牌寄出方向，待收货阶段查物流用）
+  returnTime       DateTime? // 寄回时间（状态流转到 RETURNED 时缺省自动写当前时间）
   returnTrackingNo String? // 寄回快递单号（寄回凭证，与品牌核对用）
-  requirement  String? // 履约要求
-  status       String // PENDING 待收货 | RECEIVED 已收货 | PRODUCED 已出片 | RETURNED 已退回 | KEPT 自留
-  remark       String?
-  deletedAt    DateTime? // 软删除时间（null=正常；非空=软删除时间，沿用商单软删除约定）
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  requirement      String? // 履约要求
+  status           String // PENDING 待收货 | RECEIVED 已收货 | PRODUCED 已出片 | RETURNED 已退回 | KEPT 自留
+  remark           String?
+  deletedAt        DateTime? // 软删除时间（null=正常；非空=软删除时间，沿用商单软删除约定）
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   contents ContentSample[]
 
@@ -118,10 +127,10 @@ model Order {
   receivedAmount   Decimal?  @db.Decimal(10, 2) // 实收金额（确认回款时填写，实际到账；同时结算状态自动置为已结清）
   orderType        String // PAID 付费 | EXCHANGE 置换 | COMMISSION 寄拍佣金
   status           String // NEGOTIATING 洽谈 | ACCEPTED 接单 | REVIEWING 审稿 | PUBLISHED 发布 | VERIFIED 验收 | PAID_OFF 回款 | CANCELED 取消
-  settlementStatus String   @default("UNSETTLED") // 结算状态（独立于流程状态）：UNSETTLED 未结算 | PARTIAL 部分结算 | SETTLED 已结清
+  settlementStatus String    @default("UNSETTLED") // 结算状态（独立于流程状态）：UNSETTLED 未结算 | PARTIAL 部分结算 | SETTLED 已结清
   contentForm      String? // 内容形式：IMAGE_TEXT 图文 | SHORT_VIDEO 短视频 | LIVE 直播 | COLLECTION 合集
   priceType        String? // 报价类型：FIXED 一口价 | SHARE 分成 | BASE_PLUS_SHARE 保底+分成（置换单不填）
-  tags             String[] @default([]) // 自定义标签（弹窗内可自建）
+  tags             String[]  @default([]) // 自定义标签（弹窗内可自建）
   deliveryDeadline DateTime? // 交付截止（出片截止，日历视图依据）
   isExclusive      Boolean   @default(false) // 是否排他
   exclusiveStart   DateTime? // 排他起始（开启排他时必填）
@@ -141,11 +150,11 @@ model Order {
 /// 样品-作品绑定表（M:N：一条视频可带多个商单的样品，一个样品可出现在多条视频）
 model ContentSample {
   contentId String
-  content   Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
   sampleId  String
-  sample    Sample  @relation(fields: [sampleId], references: [id], onDelete: Cascade)
+  sample    Sample   @relation(fields: [sampleId], references: [id], onDelete: Cascade)
   userId    String // 租户冗余列，便于按用户直查
-  user      User    @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
